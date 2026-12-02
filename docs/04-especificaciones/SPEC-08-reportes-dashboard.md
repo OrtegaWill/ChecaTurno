@@ -1,6 +1,6 @@
 # SPEC-08 · Reportes, exportaciones y dashboard
 
-**Estado:** Propuesto · **Fases:** 2 (dashboard base) y 7 (reportes) · **Depende de:** SPEC-06, SPEC-07
+**Estado:** Reportes y exportaciones implementados (Fase 7); dashboard según Fase 2 · **Fases:** 2 (dashboard base) y 7 (reportes) · **Depende de:** SPEC-06, SPEC-07
 
 ## 1. Dashboard administrativo (Fase 2, con datos reales desde la Fase 5)
 
@@ -53,3 +53,14 @@ El periodo principal es **semanal (lunes a domingo)**, con rango libre opcional.
 | CA-REP-05 | Ningún reporte contiene la palabra ni columna de horas extra. |
 | CA-REP-06 | Un empleado con nombre que empieza con `=` aparece como texto en el Excel y no se ejecuta como fórmula. |
 | CA-DASH-01 | Cuando un empleado checa entrada tarde, el dashboard actualiza presentes y retardos al recargar. |
+
+## 5. Implementación de la Fase 7
+
+- **Una sola fuente por reporte.** `ReportBuilder` devuelve un `ReportTable` (columnas y filas ya formateadas) y de él salen la pantalla, el Excel y el PDF; por eso CA-REP-03 se cumple por construcción y se prueba leyendo el `.xlsx`. Ver ADR-013.
+- **Rutas.** `/reportes` (catálogo), `/reportes/{reporte}` (pantalla con filtros desde/hasta, empleado, departamento, supervisor y estatus), `POST /reportes/{reporte}/exportar` (`formato` = `xlsx` o `pdf`) y `/mi/registros` («Mis registros», solo fechas). Claves: `asistencia`, `checadas`, `retardos`, `faltas`, `incidencias`, `vacaciones-permisos`, `resumen`, `prenomina`.
+- **Permisos y alcance.** Pantalla: `reports.view` (prenómina: `payroll.export`); exportar: `reports.export` (prenómina: `payroll.export`). El alcance sale del permiso (`inScopeOf`, sin incluirse a sí mismo el supervisor); un empleado fuera de alcance en el filtro responde 404.
+- **Periodo.** Por omisión la semana actual (lunes a domingo); rango libre hasta 93 días (RF-EXP-03). Los totales cuentan solo días ya cerrados: hoy aparece «En curso» y no suma.
+- **Registro de exportaciones (D-11).** Cada exportación de prenómina guarda un `payroll_exports` (usuario, formato, periodo, empleados incluidos, incidencias abiertas). Toda exportación genera además `report.exported` o `payroll.exported` en auditoría, escrita antes de entregar el archivo.
+- **RN-COR-06.** Proponer o aprobar una corrección sobre un día y un empleado ya exportados se permite y añade al mensaje «Este periodo ya fue exportado…»; la pantalla de correcciones del día muestra el mismo aviso, y la prenómina avisa antes de volver a exportar y cuántas correcciones se aprobaron desde la última exportación.
+- **Excel.** `maatwebsite/excel`: todo texto se guarda como cadena (salvo enteros pequeños) y se prefija con apóstrofo si empieza con `=`, `+`, `-` o `@` (RNF-EXP-01). **PDF:** `dompdf` directo, tamaño carta horizontal, sin recursos remotos ni PHP. Los archivos no se guardan en disco público (RF-EXP-04).
+- **Pendiente de la spec:** el reporte de vacaciones y permisos muestra el saldo del año de inicio; las columnas de la prenómina y su criterio de permisos con/sin goce son provisionales (D-12).

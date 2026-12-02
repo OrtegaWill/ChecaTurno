@@ -77,3 +77,9 @@
 
 **Decisión:** una checada es *efectiva* mientras no exista una corrección `APPROVED` de tipo `VOID` o `REPLACEMENT` que la apunte (`AttendanceRecord::effective()`). Proponer valida la secuencia (RN-COR-03) y no cambia nada; aprobar crea la checada nueva (`ADMIN_CORRECTION`), valida de nuevo y rehace el día si ya estaba evaluado: las incidencias del sistema cuya condición ya no se cumple pasan a `CLOSED` con nota. Las vacaciones y permisos aprobados justifican las incidencias abiertas que cubren y hacen nacer `JUSTIFIED` las nuevas (`DayCoverage`).
 **Porqué:** historial íntegro y cálculo siempre derivable de las checadas efectivas.
+
+## ADR-013 · Los reportes son una tabla calculada, no una consulta por formato (Fase 7)
+
+**Decisión:** cada reporte se calcula una vez como `ReportTable` (texto ya formateado: `HH:MM`, `dd/mm/aaaa`) a partir de checadas efectivas, horarios, incidencias vigentes (no `CLOSED`), solicitudes aprobadas y correcciones aprobadas (`AttendanceMatrix`, por bloques de consultas, no por empleado y día). La pantalla, el Excel y el PDF solo dibujan esa tabla. Sin tabla de reportes ni caché. Las exportaciones de prenómina quedan en `payroll_exports` (D-11) y todas en auditoría.
+**Porqué:** CA-REP-03 (el archivo coincide con la pantalla) es verdadero por construcción y el alcance por rol se decide en un solo lugar. **Costo:** los reportes no guardan una «foto»: si cambian los datos, otro cálculo da otro resultado; por eso existe el aviso de periodo ya exportado. **Revisar si:** un reporte de > 93 días o muchos empleados pasa de tiempo en hosting compartido (dividir por semanas, RF-EXP-03).
+

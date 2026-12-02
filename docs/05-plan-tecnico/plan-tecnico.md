@@ -70,6 +70,8 @@ Entregas: bandeja de incidencias, justificaciones, correcciones con aprobación,
 **Specs:** SPEC-08. Entregas: reportes semanales con filtros, prenómina, Excel y PDF, auditoría de exportaciones, protección contra inyección de fórmulas.
 **Aceptación:** CA-REP-01…06.
 
+**Estado de implementación (PR de Fase 7):** hecho el catálogo de ocho reportes más «Mis registros» (`/reportes`, `/mi/registros`), filtros, exportación a Excel y PDF, `payroll_exports`, auditoría de cada exportación, protección contra inyección de fórmulas y el aviso RN-COR-06 (D-11). Ver SPEC-08 §5, ADR-013 y D-12. Sin horas extra (ADR-006). Pendiente: CSV (no está en la spec), pruebas manuales con datos reales de Bella Qeen y la prueba con Playwright.
+
 ## Fase 8 · Pruebas finales, despliegue y operación
 
 Pruebas de roles completas, seguridad (OWASP con `security-audit`), rendimiento, despliegue en Hostinger, cron, respaldos con **prueba de restauración**, manual del administrador, capacitación, aviso de privacidad (D-8).

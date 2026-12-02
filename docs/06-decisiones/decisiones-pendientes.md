@@ -15,7 +15,8 @@
 | **D-9** | "Diseño DWP" en la arquitectura original | Se interpreta como diseño **web adaptable** (*responsive*) | Confirmar o corregir el término |
 
 | **D-10** | Reglas de solicitudes que la spec no precisa (Fase 6) | Una solicitud de vacaciones no abarca dos años (se hacen dos); los días se descuentan del saldo del año de inicio; un permiso puede solicitarse con fechas pasadas (para justificar incidencias) y solo se valida contra traslape con aprobados; el permiso cubre una falta solo si abarca toda la jornada del día; un retardo o salida anticipada se justifican si su hora cae en el rango del permiso; el empleado cancela solo pendientes | Limitar permisos retroactivos a N días; permitir saldos que crucen de año |
-| **D-11** | RN-COR-06 («este periodo ya fue exportado») | Se implementa en la Fase 7, cuando exista el registro de exportaciones de prenómina | — |
+| **D-11** | RN-COR-06 («este periodo ya fue exportado») | **Resuelta en la Fase 7:** tabla `payroll_exports`; la corrección se permite y avisa en el mensaje de éxito, en la pantalla del día y en la prenómina | — |
+| **D-12** | Criterios de la prenómina (Fase 7) | *Horas programadas* = las del horario en días laborales sin festivos, incluso en días de vacaciones o permiso; *diferencia* = trabajadas − programadas, solo informativa; *permiso sin goce* = tipo `UNPAID`, el resto con goce; una falta pendiente de revisión cuenta como injustificada; los totales excluyen hoy y días futuros; el informe «Entradas y salidas» conserva las checadas anuladas marcadas como tales | Cambiar el criterio es local en `ReportBuilder::totals()` |
 
 ## Puntos legales que requieren validación (no son decisión de Will, son confirmación con asesoría)
 
@@ -24,3 +25,8 @@
 - Días de descanso obligatorio del art. 74 LFT y su pago.
 - Conservación de controles de asistencia (art. 804 LFT).
 - Obligaciones de la LFPDPPP vigente (aviso de privacidad, derechos ARCO, medidas de seguridad).
+
+## Nota de la Fase 7: horas extra y tope semanal
+
+Se pidió marcar como provisionales las reglas de horas extra y tope semanal. **No se implementaron:** ADR-006, SPEC-08 RN-REP-03 y CA-REP-05 prohíben horas extra y exigen que ningún reporte las contenga, y `CLAUDE.md` pide confirmar con Will cualquier regla legal antes de codificarla. Si Will decide incorporarlas (con la reforma de 40 horas del DOF del 1 de mayo de 2026 como punto de partida, por validar con asesoría), requiere una nueva ADR que sustituya a la ADR-006 y el cambio de CA-REP-05.
+
