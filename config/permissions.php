@@ -5,7 +5,7 @@ declare(strict_types=1);
 /*
  * Mapa único de permisos (SPEC-01, RN-ROL-07). Cada permiso indica qué alcance tiene cada rol:
  *   'all'  = permitido sobre todo el sistema
- *   'team' = solo sobre su equipo (empleados con supervisor_id = su ficha; se aplica desde la Fase 3)
+ *   'team' = solo sobre su equipo (empleados con supervisor_id = su ficha; Employee::scopeVisibleTo y EmployeePolicy)
  *   'own'  = solo lo propio
  * Un rol ausente de la lista no tiene el permiso.
  */
