@@ -2,6 +2,7 @@
 @section('title', 'Checadas del día')
 @section('heading', $employee->fullName().' · '.\Carbon\CarbonImmutable::parse($date)->format('d/m/Y'))
 @section('content')
+    @if ($exportNotice)<div class="alert alert-warning" role="alert">{{ $exportNotice }}</div>@endif
     <div class="alert alert-info small mb-3">Las checadas tachadas fueron anuladas o sustituidas por una corrección aprobada; siguen visibles y en auditoría. Las correcciones pendientes no cambian los reportes.</div>
 
     <h2 class="h5">Checadas</h2>

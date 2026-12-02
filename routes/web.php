@@ -12,11 +12,13 @@ use App\Http\Controllers\DeviceActivationController;
 use App\Http\Controllers\Employee;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\IncidentController;
+use App\Http\Controllers\Reports\ReportController;
 use App\Http\Controllers\RequestReviewController;
 use App\Http\Controllers\Supervisor;
 use App\Http\Controllers\Team;
 use App\Http\Controllers\VacationCalendarController;
 use App\Http\Middleware\EnsureAuthorizedDevice;
+use App\Support\Reports\ReportCatalog;
 use Illuminate\Session\Middleware\AuthenticateSession;
 use Illuminate\Support\Facades\Route;
 
@@ -93,6 +95,15 @@ Route::middleware(['auth', AuthenticateSession::class])->group(function (): void
         Route::post('/empleado/{employee}/{date}', [CorrectionController::class, 'store'])->whereNumber('employee')->where('date', '\d{4}-\d{2}-\d{2}')->name('store');
         Route::post('/{correction}/aprobar', [CorrectionController::class, 'approve'])->whereNumber('correction')->middleware('can:corrections.approve')->name('approve');
         Route::post('/{correction}/rechazar', [CorrectionController::class, 'reject'])->whereNumber('correction')->middleware('can:corrections.approve')->name('reject');
+    });
+
+    // Reportes (SPEC-08): el alcance y la prenómina salen del permiso del usuario; el empleado ve solo «Mis registros».
+    Route::get('/mi/registros', [ReportController::class, 'mine'])->middleware('can:self.view')->name('me.records');
+    Route::prefix('reportes')->name('reports.')->middleware('can:reports.view')->group(function (): void {
+        $keys = implode('|', array_keys(ReportCatalog::all()));
+        Route::get('/', [ReportController::class, 'index'])->name('index');
+        Route::get('/{key}', [ReportController::class, 'show'])->where('key', $keys)->name('show');
+        Route::post('/{key}/exportar', [ReportController::class, 'export'])->where('key', $keys)->middleware('can:reports.export')->name('export');
     });
 
     // Panel del supervisor (/equipo).

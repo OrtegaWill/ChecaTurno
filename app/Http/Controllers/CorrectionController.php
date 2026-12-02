@@ -12,6 +12,7 @@ use App\Models\AttendanceCorrection;
 use App\Models\AttendanceRecord;
 use App\Models\Employee;
 use App\Support\CompanyTime;
+use App\Support\Reports\PayrollExports;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -62,6 +63,7 @@ final class CorrectionController extends Controller
             'types' => CorrectionType::cases(),
             'events' => PunchEvent::cases(),
             'canApprove' => $request->user()->can('corrections.approve'),
+            'exportNotice' => PayrollExports::noticeFor($found->id, $date), // RN-COR-06
         ]);
     }
 
@@ -82,8 +84,8 @@ final class CorrectionController extends Controller
             isset($data['event_type']) ? PunchEvent::from($data['event_type']) : null,
             isset($data['recorded_at']) ? str_replace('T', ' ', $data['recorded_at']) : null,
         ), $request->user()->can('corrections.approve')
-            ? 'Corrección aplicada: se aprobó en el mismo acto y quedó en auditoría.'
-            : 'Corrección propuesta. Queda pendiente de aprobación del administrador.');
+            ? 'Corrección aplicada: se aprobó en el mismo acto y quedó en auditoría.'.self::exportedSuffix($found->id, $date)
+            : 'Corrección propuesta. Queda pendiente de aprobación del administrador.'.self::exportedSuffix($found->id, $date));
 
         return $result;
     }
@@ -93,7 +95,10 @@ final class CorrectionController extends Controller
         $found = AttendanceCorrection::query()->findOrFail($correction);
         $data = $request->validate(['comment' => ['nullable', 'string', 'max:500']]);
 
-        return $this->attempt(fn () => $review->approve($request->user(), $found, $data['comment'] ?? null), 'Corrección aprobada.');
+        return $this->attempt(
+            fn () => $review->approve($request->user(), $found, $data['comment'] ?? null),
+            'Corrección aprobada.'.self::exportedSuffix($found->employee_id, $found->work_date->toDateString()),
+        );
     }
 
     public function reject(Request $request, int $correction, ReviewCorrection $review): RedirectResponse
@@ -102,6 +107,14 @@ final class CorrectionController extends Controller
         $data = $request->validate(['comment' => ['required', 'string', 'max:500']]);
 
         return $this->attempt(fn () => $review->reject($request->user(), $found, $data['comment']), 'Corrección rechazada.');
+    }
+
+    /** RN-COR-06: el aviso «este periodo ya fue exportado» se añade al mensaje de éxito; la corrección se permite. */
+    private static function exportedSuffix(int $employeeId, string $date): string
+    {
+        $notice = PayrollExports::noticeFor($employeeId, $date);
+
+        return $notice === null ? '' : ' '.$notice;
     }
 
     /** Empleado dentro del alcance para proponer correcciones; fuera del alcance, 404. */
