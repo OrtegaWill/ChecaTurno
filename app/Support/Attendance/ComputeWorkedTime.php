@@ -20,7 +20,8 @@ final class ComputeWorkedTime
      */
     public function handle(iterable $records): array
     {
-        $sorted = collect($records)->sortBy('id')->values();
+        // Por hora y, a igualdad, por id: una checada agregada por corrección puede tener un id mayor que checadas posteriores.
+        $sorted = collect($records)->sortBy([['recorded_at', 'asc'], ['id', 'asc']])->values();
 
         $seconds = 0;
         $complete = 0;
@@ -52,7 +53,7 @@ final class ComputeWorkedTime
                     break;
                 case PunchEvent::Exit:
                     if ($entry === null) {
-                        break; // salida sin entrada: lo corrige una corrección (Fase 6)
+                        break; // salida sin entrada: se corrige con una corrección
                     }
                     if ($mealStart !== null) { // salida a comida sin regreso (SPEC-06 §6)
                         $unclosed[] = $entry;

@@ -69,7 +69,7 @@ final class RecordPunch
             $state = $this->sequence->for($employee, $now);
 
             if (! $state->allows($requested)) {
-                throw new PunchRejected($this->sequenceMessage($state->last, $state->open && ! $state->stale, $requested, $state->allowed[0]));
+                throw new PunchRejected($this->sequenceMessage($state->last, $state->open && ! $state->stale, $requested, $state->allowed));
             }
 
             $minGap = max(0, (int) Settings::get('min_minutes_between_punches', 5));
@@ -80,7 +80,7 @@ final class RecordPunch
             $workDate = $state->workDate ?? CompanyTime::workDate($now);
             $sequenceNo = 1 + (int) AttendanceRecord::query()->where('employee_id', $employee->id)->where('local_work_date', $workDate)->max('sequence_no');
             $isFirstEntry = $requested === PunchEvent::Entry
-                && ! AttendanceRecord::query()->where('employee_id', $employee->id)->where('local_work_date', $workDate)->where('event_type', PunchEvent::Entry->value)->exists();
+                && ! AttendanceRecord::query()->effective()->where('employee_id', $employee->id)->where('local_work_date', $workDate)->where('event_type', PunchEvent::Entry->value)->exists();
 
             $record = AttendanceRecord::create([
                 'employee_id' => $employee->id,
@@ -194,7 +194,8 @@ final class RecordPunch
         Audit::record('employee.nip_changed', $employee, null, null, 'El empleado cambió su NIP en el reloj');
     }
 
-    private function sequenceMessage(?AttendanceRecord $last, bool $hasOpenShift, PunchEvent $requested, PunchEvent $expected): string
+    /** @param  list<PunchEvent>  $expected */
+    private function sequenceMessage(?AttendanceRecord $last, bool $hasOpenShift, PunchEvent $requested, array $expected): string
     {
         if ($hasOpenShift && $last !== null && $requested === PunchEvent::Entry) {
             $at = CompanyTime::toLocal($last->recorded_at)->format('H:i');
@@ -205,7 +206,7 @@ final class RecordPunch
             return 'No tienes entrada registrada.';
         }
 
-        return 'Ahora corresponde registrar: '.mb_strtolower($expected->label()).'.';
+        return 'Ahora corresponde registrar: '.implode(' o ', array_map(fn (PunchEvent $e) => mb_strtolower($e->label()), $expected)).'.';
     }
 
     private function firstName(Employee $employee): string

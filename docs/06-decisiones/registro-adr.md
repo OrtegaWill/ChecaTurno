@@ -67,3 +67,13 @@
 
 **Decisión:** transacción + `lockForUpdate` sobre la fila del empleado + `sequence_no` único por empleado y fecha laboral + `client_request_id`.
 **Porqué:** evita duplicados incluso con dos PC y doble clic; la restricción única es la última defensa.
+
+## ADR-011 · Salida directa con registro de comida activado
+
+**Decisión:** con `meal_break_enabled = 1`, tras una `ENTRY` se permiten `MEAL_START` y `EXIT`; la comida es opcional. Tras `MEAL_START` solo `MEAL_END`; tras `MEAL_END` solo `EXIT`. Una `MEAL_START` sin `MEAL_END` sigue siendo `MISSING_PUNCH`.
+**Porqué:** un empleado que olvida o no toma la comida no debe quedar bloqueado para checar su salida. **Costo:** no se detecta una comida omitida; el tiempo trabajado no descuenta comida en esa jornada.
+
+## ADR-012 · Correcciones y justificaciones (Fase 6)
+
+**Decisión:** una checada es *efectiva* mientras no exista una corrección `APPROVED` de tipo `VOID` o `REPLACEMENT` que la apunte (`AttendanceRecord::effective()`). Proponer valida la secuencia (RN-COR-03) y no cambia nada; aprobar crea la checada nueva (`ADMIN_CORRECTION`), valida de nuevo y rehace el día si ya estaba evaluado: las incidencias del sistema cuya condición ya no se cumple pasan a `CLOSED` con nota. Las vacaciones y permisos aprobados justifican las incidencias abiertas que cubren y hacen nacer `JUSTIFIED` las nuevas (`DayCoverage`).
+**Porqué:** historial íntegro y cálculo siempre derivable de las checadas efectivas.

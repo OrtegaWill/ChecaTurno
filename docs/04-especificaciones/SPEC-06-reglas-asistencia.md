@@ -9,7 +9,7 @@ Esta especificación es la fuente única de las reglas de negocio de asistencia.
 | Modo | Eventos | Secuencia válida |
 |---|---|---|
 | **Inicial** (`meal_break_enabled = 0`) | `ENTRY`, `EXIT` | ENTRY → EXIT → (nueva jornada) ENTRY… |
-| **Futuro** (`meal_break_enabled = 1`) | `ENTRY`, `MEAL_START`, `MEAL_END`, `EXIT` | ENTRY → MEAL_START → MEAL_END → EXIT |
+| **Futuro** (`meal_break_enabled = 1`) | `ENTRY`, `MEAL_START`, `MEAL_END`, `EXIT` | ENTRY → MEAL_START → MEAL_END → EXIT; también se permite ENTRY → EXIT directo si no se registró la comida (ADR-011) |
 
 - **RN-ASI-01** El **siguiente evento permitido** de un empleado depende solo de su último evento *efectivo* (sin anular). Sin jornada abierta → solo `ENTRY`. Con jornada abierta → el siguiente de la secuencia.
 - **RN-ASI-02** La hora del evento es siempre la del servidor (`recorded_at`, UTC). La **fecha laboral** (`local_work_date`) es la fecha local de la `ENTRY` que abrió la jornada; una `EXIT` hereda la fecha laboral de su jornada abierta, aun cruzando la medianoche.

@@ -114,4 +114,25 @@ class Employee extends Model
             default => $query->whereRaw('1 = 0'),
         };
     }
+
+    /**
+     * Empleados sobre los que el usuario puede actuar con un permiso con alcance (SPEC-01): todos, los de su equipo
+     * o él mismo. Con `$includeSelf = false`, un supervisor no se incluye a sí mismo (RN-ROL-02).
+     *
+     * @param  Builder<Employee>  $query
+     * @return Builder<Employee>
+     */
+    public function scopeInScopeOf(Builder $query, User $user, string $permission, bool $includeSelf = true): Builder
+    {
+        $own = $user->employee_id ?? 0;
+
+        return match ($user->permissionScope($permission)) {
+            'all' => $query,
+            'team' => $query->where(fn (Builder $w) => $includeSelf
+                ? $w->where('supervisor_id', $own)->orWhere('id', $own)
+                : $w->where('supervisor_id', $own)->where('id', '!=', $own)),
+            'own' => $includeSelf ? $query->where('id', $own) : $query->whereRaw('1 = 0'),
+            default => $query->whereRaw('1 = 0'),
+        };
+    }
 }

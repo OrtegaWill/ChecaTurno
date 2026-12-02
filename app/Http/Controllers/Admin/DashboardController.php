@@ -14,7 +14,7 @@ final class DashboardController extends Controller
     public function __invoke(): View
     {
         return view('admin.dashboard', [
-            'cards' => DashboardCards::cards(),
+            'cards' => DashboardCards::cards(request()->user()),
             'alerts' => DashboardCards::alerts(request()->user()),
             'recentSecurityEvents' => SecurityEvent::latest('id')->limit(5)->get(),
         ]);
