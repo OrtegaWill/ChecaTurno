@@ -2,6 +2,8 @@
 
 **Estado:** Propuesto · **Fase:** 8 · **Depende de:** D-1 (plan de hosting) y la lista H1 a H12 de la [arquitectura](../02-arquitectura/arquitectura-inicial.md#7-validación-de-capacidades-del-hosting)
 
+> **¿Su hosting es HostGator?** Use [despliegue-hostgator.md](despliegue-hostgator.md).
+
 Este documento es la guía paso a paso para publicar ChecaTurno. **No se ha ejecutado contra un servidor real**: el plan de Hostinger de Bella Qeen sigue sin confirmarse (D-1). Cada paso marca qué comprobar; si algo no se cumple, ver la columna «Si falla» de la lista H1 a H12.
 
 ## 1. Antes de empezar

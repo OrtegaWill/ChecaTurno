@@ -16,7 +16,7 @@ ChecaTurno se desarrolla con **Spec-Driven Development (SDD)**: primero se escri
 | [`05-plan-tecnico/`](05-plan-tecnico/plan-tecnico.md) | Fases 2 a 8, tareas, orden, pruebas y definición de terminado | Plan técnico |
 | [`06-decisiones/`](06-decisiones/) | Registro de decisiones (ADR), contradicciones resueltas y decisiones pendientes | Decisiones de negocio |
 | [`07-investigacion/`](07-investigacion/reloj-checador-mexico.md) | Investigación sobre relojes checadores web y requisitos en México | Apoyo a Fase 5 |
-| [`08-operacion/`](08-operacion/despliegue-hostinger.md) | Despliegue, respaldos y restauración, manual del administrador, aviso de privacidad (borrador) y pruebas finales | Fase 8 |
+| [`08-operacion/`](08-operacion/despliegue-hostinger.md) | Despliegue (Hostinger y [HostGator](08-operacion/despliegue-hostgator.md)), respaldos y restauración, manual del administrador, aviso de privacidad (borrador) y pruebas finales | Fase 8 |
 | `referencias/` | Material original aportado por Will (requisitos, mockups, SQL) sin modificar | Trazabilidad |
 
 ## Especificaciones
