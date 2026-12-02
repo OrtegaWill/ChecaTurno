@@ -37,6 +37,12 @@ class User extends Authenticatable
         return $this->belongsTo(Role::class);
     }
 
+    /** @return BelongsTo<Employee, $this> */
+    public function employee(): BelongsTo
+    {
+        return $this->belongsTo(Employee::class);
+    }
+
     public function roleName(): RoleName
     {
         return RoleName::from($this->role->name);

@@ -32,13 +32,15 @@ Cada fase termina con un pull request revisable, pruebas Pest verdes (solo las a
 
 **Aceptación:** cada usuario accede solo a lo permitido por su rol (CA-ROL-01…06, CA-AUT-01…06).
 
-**Estado de implementación (PR de Fase 2):** hechos los puntos 1 a 9 salvo Larastan (no se pudo instalar en el entorno de desarrollo por restricción de red; `phpstan.neon` queda listo y falta `composer require --dev larastan/larastan` y el paso en CI). Pendiente además: CA-ROL-02/03 y el filtro por equipo, que dependen de `employees.supervisor_id` (Fase 3); el permiso ya devuelve alcance `team` en `User::permissionScope()`. Bloqueo por 5 intentos con espera creciente (RNF-AUT-03) se implementó con ventana fija de 1 minuto.
+**Estado de implementación (PR de Fase 2):** hechos los puntos 1 a 9. Larastan y CA-ROL-02/03 con el filtro por equipo se completaron en la Fase 3. Bloqueo por 5 intentos con espera creciente (RNF-AUT-03) se implementó con ventana fija de 1 minuto.
 
 ## Fase 3 · Empleados y configuración
 
 **Specs:** SPEC-03. Migraciones: `departments`, `positions`, `employees`, `work_schedules`, `work_schedule_days`, `employee_schedule_assignments`, `holidays`.
 Entregas: CRUD empleados con NIP, catálogos, horarios y asignaciones sin traslape, festivos con siembra, pantalla de configuración (nombre de empresa y ubicación, comida, parámetros), invalidación de caché.
 **Aceptación:** el administrador registra empleados y configura horarios sin modificar código (CA-EMP-01…04, CA-CFG-01/02, CA-FES-01/02).
+
+**Estado de implementación (PR de Fase 3):** hecho todo lo anterior más `employees.supervisor_id` con `Employee::scopeVisibleTo` y `EmployeePolicy` (CA-ROL-02/03), Larastan instalado (nivel 6, `parseModelCastsMethod`) y un encabezado de reloj (`/reloj`, `/reloj/encabezado`) alimentado por la configuración. Quedan a cargo de fases posteriores, con ganchos ya puestos: la consulta de jornadas abiertas (`OpenShifts`, Fase 5) y la verificación de checadas para la inmutabilidad del número (`Employee::hasPunches`, Fase 5); el cambio de NIP en el primer uso y el bloqueo por intentos (Fase 5). Restablecer el NIP desde la ficha ya los reinicia. El CI ejecuta `vendor/bin/phpstan analyse`.
 
 ## Fase 4 · Computadoras autorizadas (crítica)
 

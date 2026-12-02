@@ -5,3 +5,5 @@ parameters:
     level: 6
     paths:
         - app
+    # Los modelos de Laravel 13 declaran sus casts en el método casts().
+    parseModelCastsMethod: true

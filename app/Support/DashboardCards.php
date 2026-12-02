@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace App\Support;
 
+use App\Enums\EmployeeStatus;
+use App\Models\Employee;
+use App\Models\User;
+
 /**
  * Estructura del dashboard (SPEC-08 §1). En la Fase 2 los valores son cero: las consultas reales
  * se enchufan en las Fases 3 a 6 reemplazando `value` en cada tarjeta.
@@ -23,9 +27,25 @@ final class DashboardCards
         ];
     }
 
-    /** @return list<string> */
-    public static function alerts(): array
+    /**
+     * Alertas del panel, limitadas al alcance del usuario. RF-HOR-04: empleados activos sin horario vigente.
+     *
+     * @return list<string>
+     */
+    public static function alerts(?User $user = null): array
     {
-        return [];
+        if ($user === null) {
+            return [];
+        }
+
+        $today = CompanyTime::now()->toDateString();
+        $withoutSchedule = Employee::query()->visibleTo($user)
+            ->where('status', EmployeeStatus::Active->value)
+            ->whereDoesntHave('scheduleAssignments', fn ($q) => $q
+                ->whereDate('effective_from', '<=', $today)
+                ->where(fn ($w) => $w->whereNull('effective_to')->orWhereDate('effective_to', '>=', $today)))
+            ->count();
+
+        return $withoutSchedule > 0 ? ["Sin horario asignado: {$withoutSchedule} empleado(s) activo(s). No generan retardos ni faltas."] : [];
     }
 }

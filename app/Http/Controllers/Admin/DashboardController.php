@@ -15,7 +15,7 @@ final class DashboardController extends Controller
     {
         return view('admin.dashboard', [
             'cards' => DashboardCards::cards(),
-            'alerts' => DashboardCards::alerts(),
+            'alerts' => DashboardCards::alerts(request()->user()),
             'recentSecurityEvents' => SecurityEvent::latest('id')->limit(5)->get(),
         ]);
     }
