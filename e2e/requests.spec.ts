@@ -25,7 +25,7 @@ test('solicitud y aprobación de vacaciones', async ({ browser }) => {
     const pending = supervisor.getByRole('row', { name: /Elena/ }).filter({ hasText: 'Viaje familiar E2E' });
     await expect(pending).toBeVisible();
     await pending.getByRole('button', { name: 'Aprobar' }).click();
-    await expect(supervisor.getByText('Viaje familiar E2E').first()).toBeVisible();
+    await expect(pending).toHaveCount(0); // sale de la bandeja de pendientes
 
     // El empleado ve su solicitud aprobada y el movimiento en su saldo.
     await employee.goto('/mi/vacaciones');
