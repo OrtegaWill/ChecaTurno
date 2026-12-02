@@ -51,6 +51,7 @@ it('el preflight detecta un cron detenido', function () {
 });
 
 it('el respaldo se niega en bases que no son MySQL y no deja archivos', function () {
+    config(['database.default' => 'sqlite']);
     $this->artisan('db:backup')->expectsOutputToContain('solo está disponible')->assertFailed();
 });
 
