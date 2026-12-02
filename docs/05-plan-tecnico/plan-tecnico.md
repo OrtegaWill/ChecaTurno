@@ -1,0 +1,95 @@
+# Plan técnico
+
+**Estado:** Propuesto · **Versión:** 0.1
+Cada fase termina con un pull request revisable, pruebas Pest verdes (solo las afectadas mientras se itera), `pint` y `phpstan` limpios, y las especificaciones actualizadas si cambió algo.
+
+## Fase 1 · Preparación y especificaciones (esta entrega)
+
+| Actividad | Resultado |
+|---|---|
+| Repositorio | Existe `OrtegaWill/ChecaTurno`; `CLAUDE.md` y skills (PR #1) |
+| Estructura SDD | `docs/` con visión, alcance, arquitectura, datos, specs, plan, decisiones, investigación |
+| Revisión del SQL | 18 hallazgos y DDL revisado, probado en MariaDB 10.11 |
+| Hosting | Lista de verificación H1–H12 (pendiente de datos reales) |
+| Arquitectura y convenciones | `arquitectura-inicial.md`, ADR |
+| Roles, reglas, decisiones | SPEC-01…08, `decisiones-pendientes.md` |
+
+**Criterio de aceptación:** reglas principales documentadas sin contradicciones relevantes → ver el registro de contradicciones C1–C12 y la revisión de consistencia en el PR.
+
+## Fase 2 · Estructura del sistema y seguridad
+
+**Pre-requisito:** D-1 (hosting). **Specs:** SPEC-01, SPEC-02, SPEC-08 §1.
+
+1. Crear proyecto Laravel (13 o 12), Pest, Pint, Larastan, Laravel Boost, `composer audit` en CI. Workflow de GitHub Actions (tests, pint, phpstan).
+2. Configurar MySQL; `app.timezone = UTC`; clase `CompanyTime`; `lang/es`.
+3. Migraciones de `roles`, `users`, `audit_logs`, `security_events`, `system_settings` y siembra.
+4. Autenticación (login, logout, reset, cambio) con Bootstrap; comando `checaturno:create-admin`.
+5. Roles y permisos: `config/permissions.php`, middleware, Policies; pruebas de toda la matriz.
+6. Layouts y navegación por rol (admin, supervisor, empleado).
+7. Dashboard administrativo (estructura y tarjetas).
+8. Auditoría: servicio `Audit::record`, redactor, modelo inmutable; manejador de errores con identificador de incidente; canal de logs.
+9. Cabeceras de seguridad y política de contraseñas.
+
+**Aceptación:** cada usuario accede solo a lo permitido por su rol (CA-ROL-01…06, CA-AUT-01…06).
+
+## Fase 3 · Empleados y configuración
+
+**Specs:** SPEC-03. Migraciones: `departments`, `positions`, `employees`, `work_schedules`, `work_schedule_days`, `employee_schedule_assignments`, `holidays`.
+Entregas: CRUD empleados con NIP, catálogos, horarios y asignaciones sin traslape, festivos con siembra, pantalla de configuración (nombre de empresa y ubicación, comida, parámetros), invalidación de caché.
+**Aceptación:** el administrador registra empleados y configura horarios sin modificar código (CA-EMP-01…04, CA-CFG-01/02, CA-FES-01/02).
+
+## Fase 4 · Computadoras autorizadas (crítica)
+
+**Specs:** SPEC-04. Migraciones: `authorized_devices`, `device_activation_codes`.
+Entregas: módulo de administración, códigos, ruta pública de activación con límites, middleware `EnsureAuthorizedDevice`, cookie, estados y acciones (desactivar, revocar, reautorizar), vista de equipos sin credenciales, eventos de seguridad, alerta.
+**Obligatorio:** revisión con la skill `security-audit`, prueba de cabeceras de cookie, prueba de "grep" de credenciales en HTML y logs.
+**Aceptación:** los 5 criterios de la fase (CA-DEV-01…10).
+
+## Fase 5 · Reloj checador y asistencia
+
+**Specs:** SPEC-05, SPEC-06 (§1 a §5, §8). Migraciones: `attendance_records`, `incident_types`, `attendance_incidents`.
+Entregas: pantalla del reloj según el mockup vigente (Bootstrap), `GET /checador/hora`, `POST /checador/registrar`, acciones `RecordPunch`, `PunchSequence`, `ComputeWorkedTime`, evaluación diaria programada, incidencias automáticas, cambio de NIP en primer uso, pruebas de concurrencia (dos solicitudes simultáneas) y de idempotencia, prueba con Playwright del flujo completo.
+**Aceptación:** CA-CHK-01…13, CA-ASI-01…11.
+
+## Fase 6 · Incidencias, vacaciones, permisos y portal
+
+**Specs:** SPEC-06 (§5, §7), SPEC-07. Migraciones: `attendance_corrections`, `vacation_*`, `permission_requests`.
+Entregas: bandeja de incidencias, justificaciones, correcciones con aprobación, saldos y solicitudes, calendario, portal del empleado.
+**Aceptación:** CA-VAC, CA-PER, CA-ASI-07, CA-ASI-10.
+
+## Fase 7 · Reportes y exportaciones
+
+**Specs:** SPEC-08. Entregas: reportes semanales con filtros, prenómina, Excel y PDF, auditoría de exportaciones, protección contra inyección de fórmulas.
+**Aceptación:** CA-REP-01…06.
+
+## Fase 8 · Pruebas finales, despliegue y operación
+
+Pruebas de roles completas, seguridad (OWASP con `security-audit`), rendimiento, despliegue en Hostinger, cron, respaldos con **prueba de restauración**, manual del administrador, capacitación, aviso de privacidad (D-8).
+
+## Orden y dependencias
+
+```
+F1 specs ─► F2 base ─► F3 empleados ─► F4 equipos ─► F5 checador ─► F6 solicitudes ─► F7 reportes ─► F8 liberación
+                           └─ el dashboard (F2) se completa con datos en F3–F6
+```
+
+Primera entrega útil de punta a punta (recomendación del material original): F2 + F3 + F4 + F5.
+
+## Definición de terminado (todas las fases)
+
+- [ ] Requisitos de la fase implementados y trazados a pruebas Pest.
+- [ ] `vendor/bin/pint --dirty`, `phpstan` y pruebas afectadas pasan.
+- [ ] Sin datos personales ni credenciales en logs, auditoría ni interfaz (según corresponda).
+- [ ] Cambios sobre autenticación, permisos, dispositivos, exportaciones o datos personales revisados con `security-audit`.
+- [ ] Documentación actualizada (specs, ADR, README de `docs/`).
+- [ ] Migraciones reversibles y probadas con datos de ejemplo.
+
+## Riesgos técnicos y respuesta
+
+| Riesgo | Respuesta |
+|---|---|
+| El hosting no ofrece PHP 8.3 o cron | D-1; Laravel 12; frecuencia de cron mínima disponible |
+| MariaDB en vez de MySQL | DDL compatible con ambos; pruebas en MariaDB (ya validado) |
+| Tareas programadas atrasadas | Recuperación de hasta 14 días y alerta (RF-ASI-05) |
+| Exportación lenta en hosting compartido | Bloques, por semana, ADR-009 |
+| Complejidad de las correcciones | Alcance `effective()` central y pruebas de secuencia |
