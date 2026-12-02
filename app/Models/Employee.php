@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Enums\EmployeeStatus;
+use App\Support\PunchHistory;
 use Database\Factories\EmployeeFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -14,8 +15,6 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 
 #[Fillable([
     'employee_code', 'first_name', 'last_name', 'second_last_name', 'contact_email', 'phone',
@@ -86,11 +85,7 @@ class Employee extends Model
      */
     public function hasPunches(): bool
     {
-        if (! Schema::hasTable('attendance_records')) {
-            return false;
-        }
-
-        return DB::table('attendance_records')->where('employee_id', $this->id)->exists();
+        return app(PunchHistory::class)->exists($this);
     }
 
     /** Asignación vigente en una fecha local 'Y-m-d' (RF-HOR-04). */

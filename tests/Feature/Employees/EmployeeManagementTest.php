@@ -7,8 +7,8 @@ use App\Models\AuditLog;
 use App\Models\Department;
 use App\Models\Employee;
 use App\Models\User;
+use App\Support\PunchHistory;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Schema;
 
 function employeePayload(array $overrides = []): array
 {
@@ -79,12 +79,14 @@ it('CA-EMP-02 con checadas no se cambia el número ni se elimina al empleado', f
     signIn(User::factory()->admin()->create());
     $employee = Employee::factory()->create(['employee_code' => '5']);
 
-    // La tabla real llega en la Fase 5; basta una con employee_id para ejercitar la regla.
-    Schema::create('attendance_records', function ($t) {
-        $t->id();
-        $t->unsignedBigInteger('employee_id');
+    // La tabla de checadas llega en la Fase 5: se sustituye la consulta (un CREATE TABLE rompe la transacción de prueba en MySQL).
+    app()->instance(PunchHistory::class, new class extends PunchHistory
+    {
+        public function exists(Employee $employee): bool
+        {
+            return true;
+        }
     });
-    DB::table('attendance_records')->insert(['employee_id' => $employee->id]);
 
     $this->put(route('admin.employees.update', $employee), employeePayload(['employee_code' => '6']))->assertSessionHasErrors('employee_code');
     $this->delete(route('admin.employees.destroy', $employee))->assertSessionHasErrors('employee');
