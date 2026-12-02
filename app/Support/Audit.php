@@ -39,11 +39,12 @@ final class Audit
         ]);
     }
 
-    public static function security(string $type, ?int $userId = null, ?string $details = null): SecurityEvent
+    public static function security(string $type, ?int $userId = null, ?string $details = null, ?int $deviceId = null): SecurityEvent
     {
         return SecurityEvent::create([
             'event_type' => $type,
             'user_id' => $userId ?? Auth::id(),
+            'device_id' => $deviceId,
             'ip_address' => request()->ip(),
             'user_agent' => self::agent(),
             'details' => $details !== null ? mb_substr($details, 0, 500) : null,
