@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Http\Middleware\EnsureSessionIsValid;
 use App\Http\Middleware\SecurityHeaders;
 use App\Support\Audit;
+use App\Support\DeviceCredential;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
@@ -28,6 +29,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->trustProxies(at: '*'); // Hostinger: IP real vía X-Forwarded-For (H12)
         $middleware->redirectGuestsTo(fn () => route('login'));
         $middleware->redirectUsersTo(fn () => route('home'));
+        // RNF-DEV-03: la cookie del equipo no se cifra con APP_KEY; rotar la clave no revoca equipos.
+        $middleware->encryptCookies(except: [DeviceCredential::COOKIE]);
         $middleware->web(append: [SecurityHeaders::class]);
         $middleware->appendToGroup('web', EnsureSessionIsValid::class);
     })

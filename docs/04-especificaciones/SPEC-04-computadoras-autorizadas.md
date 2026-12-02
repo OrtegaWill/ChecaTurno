@@ -1,6 +1,6 @@
 # SPEC-04 · Computadoras autorizadas
 
-**Estado:** Propuesto · **Fase:** 4 · **Fase crítica de seguridad** · **Depende de:** SPEC-01, SPEC-02
+**Estado:** Implementado en la Fase 4 (ver §8) · **Fase:** 4 · **Fase crítica de seguridad** · **Depende de:** SPEC-01, SPEC-02
 
 ## 1. Objetivo y alcance
 
@@ -108,3 +108,12 @@ Corresponden a los cinco de la Fase 4 más los de seguridad.
 ## 7. Pruebas obligatorias
 
 Pruebas de característica Pest para cada criterio; pruebas de seguridad con la skill `security-audit` y revisión manual de cabeceras de cookie; prueba de concurrencia (dos PC y un mismo empleado) en SPEC-05.
+
+## 8. Notas de implementación (Fase 4)
+
+- La activación vive en `/reloj/activar` (no `/checador/activar`), junto al reloj en `/reloj`. El reloj y su encabezado exigen equipo activo (`EnsureAuthorizedDevice`).
+- `device_activation_codes` no incluye `failed_attempts`: el código se busca por hash, así que un código inventado no tiene fila donde contar; el bloqueo es por IP (5 fallos en 10 minutos, `ACTIVATION_FAILED`).
+- El middleware deja el equipo en `request()->attributes['authorized_device']` para que la Fase 5 guarde `device_id` en cada checada (**CA-DEV-10 se cierra en la Fase 5**).
+- La cookie `__Host-ct_device` queda fuera del cifrado de cookies. Exige HTTPS (en local, `localhost` lo acepta).
+- Restricción por IP (RNF-DEV-06) y vigencia del código se editan en Configuración.
+- **Pendientes de §5:** marca de advertencia por cambio anómalo de IP y recordatorio mensual de revisión de equipos.

@@ -26,6 +26,9 @@ final class UpdateSettings
         'nip_length' => 'int',
         'nip_max_failed_attempts' => 'int',
         'nip_lock_minutes' => 'int',
+        'activation_code_minutes' => 'int',
+        'device_ip_restriction_enabled' => 'bool',
+        'device_allowed_ips' => 'list',
     ];
 
     /**
@@ -41,7 +44,12 @@ final class UpdateSettings
                 if (! array_key_exists($key, $data)) {
                     continue;
                 }
-                $value = $type === 'int' ? (int) $data[$key] : trim((string) $data[$key]);
+                $value = match ($type) {
+                    'int' => (int) $data[$key],
+                    'bool' => (bool) $data[$key],
+                    'list' => array_values(array_filter(array_map('trim', preg_split('/[\s,;]+/', (string) $data[$key]) ?: []), fn (string $ip) => $ip !== '')),
+                    default => trim((string) $data[$key]),
+                };
                 $current = Settings::get($key);
                 if ($current !== $value) {
                     $old[$key] = $current;

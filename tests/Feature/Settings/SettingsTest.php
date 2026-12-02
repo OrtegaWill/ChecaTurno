@@ -18,6 +18,7 @@ function settingsPayload(array $overrides = []): array
         'company_name' => 'Bella Qeen', 'company_location' => 'México', 'timezone' => 'America/Mexico_City',
         'meal_break_enabled' => 0, 'late_tolerance_default_minutes' => 10, 'min_minutes_between_punches' => 5,
         'max_open_shift_hours' => 16, 'nip_length' => 6, 'nip_max_failed_attempts' => 5, 'nip_lock_minutes' => 5,
+        'activation_code_minutes' => 15, 'device_ip_restriction_enabled' => 0, 'device_allowed_ips' => '',
     ], $overrides);
 }
 
@@ -25,10 +26,12 @@ it('los valores de fábrica son los de Bella Qeen', function () {
     expect(Settings::get('company_name'))->toBe('Bella Qeen')
         ->and(Settings::get('timezone'))->toBe('America/Mexico_City')
         ->and(Settings::mealBreakEnabled())->toBeFalse();
+    authorizeThisBrowser();
     $this->get(route('clock.header'))->assertJson(['system' => 'ChecaTurno', 'company' => 'Bella Qeen']);
 });
 
 it('CA-CFG-01 el nombre y la ubicación editados se reflejan de inmediato en el reloj', function () {
+    authorizeThisBrowser();
     $this->get(route('clock.show'))->assertSee('Bella Qeen');
     signIn(User::factory()->admin()->create());
 

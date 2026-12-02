@@ -6,6 +6,7 @@ namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 final class SettingsRequest extends FormRequest
 {
@@ -46,6 +47,28 @@ final class SettingsRequest extends FormRequest
             'nip_length' => ['required', 'integer', 'between:4,8'],
             'nip_max_failed_attempts' => ['required', 'integer', 'between:3,10'],
             'nip_lock_minutes' => ['required', 'integer', 'between:1,60'],
+            'activation_code_minutes' => ['required', 'integer', 'between:5,60'],
+            'device_ip_restriction_enabled' => ['required', 'boolean'],
+            'device_allowed_ips' => ['nullable', 'string', 'max:1000', function (string $attribute, mixed $value, \Closure $fail): void {
+                foreach (preg_split('/[\s,;]+/', (string) $value, -1, PREG_SPLIT_NO_EMPTY) ?: [] as $entry) {
+                    [$ip, $mask] = array_pad(explode('/', $entry, 2), 2, null);
+                    $v6 = str_contains($ip, ':');
+                    if (filter_var($ip, FILTER_VALIDATE_IP) === false || ($mask !== null && (! ctype_digit($mask) || (int) $mask > ($v6 ? 128 : 32)))) {
+                        $fail("«{$entry}» no es una IP ni un rango válido (ejemplo: 200.10.5.4 o 200.10.5.0/24).");
+                    }
+                }
+            }],
         ];
+    }
+
+    /** Con la restricción activa y sin IP permitidas ningún equipo podría checar. */
+    /** @return list<\Closure(Validator): void> */
+    public function after(): array
+    {
+        return [function (Validator $validator): void {
+            if ($this->boolean('device_ip_restriction_enabled') && trim((string) $this->input('device_allowed_ips')) === '') {
+                $validator->errors()->add('device_allowed_ips', 'Escribe al menos una IP o rango, o desactiva la restricción.');
+            }
+        }];
     }
 }

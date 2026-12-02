@@ -17,7 +17,7 @@ return [
     ['label' => 'Horarios', 'route' => 'admin.schedules.index', 'permission' => 'schedules.manage'],
     ['label' => 'Festivos', 'route' => 'admin.holidays.index', 'permission' => 'holidays.manage'],
     ['label' => 'Configuración', 'route' => 'admin.settings.edit', 'permission' => 'settings.manage'],
-    ['label' => 'Computadoras', 'permission' => 'devices.manage', 'phase' => 4],
+    ['label' => 'Computadoras', 'route' => 'admin.devices.index', 'permission' => 'devices.manage'],
     ['label' => 'Incidencias', 'permission' => 'incidents.view', 'phase' => 6],
     ['label' => 'Solicitudes', 'permission' => 'requests.review', 'phase' => 6],
     ['label' => 'Reportes', 'permission' => 'reports.view', 'phase' => 7],

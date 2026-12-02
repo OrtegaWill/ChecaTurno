@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace App\Support;
 
+use App\Enums\DeviceStatus;
 use App\Enums\EmployeeStatus;
+use App\Models\AuthorizedDevice;
 use App\Models\Employee;
+use App\Models\SecurityEvent;
 use App\Models\User;
 
 /**
@@ -23,7 +26,7 @@ final class DashboardCards
             ['key' => 'late', 'title' => 'Retardos de hoy', 'value' => 0, 'hint' => 'Entradas después de la tolerancia', 'variant' => 'warning'],
             ['key' => 'pending_requests', 'title' => 'Solicitudes pendientes', 'value' => 0, 'hint' => 'Vacaciones y permisos', 'variant' => 'primary'],
             ['key' => 'open_incidents', 'title' => 'Incidencias abiertas', 'value' => 0, 'hint' => 'Por revisar', 'variant' => 'danger'],
-            ['key' => 'active_devices', 'title' => 'Equipos activos', 'value' => 0, 'hint' => 'Computadoras autorizadas', 'variant' => 'secondary'],
+            ['key' => 'active_devices', 'title' => 'Equipos activos', 'value' => AuthorizedDevice::where('status', DeviceStatus::Active->value)->count(), 'hint' => 'Computadoras autorizadas', 'variant' => 'secondary'],
         ];
     }
 
@@ -46,6 +49,16 @@ final class DashboardCards
                 ->where(fn ($w) => $w->whereNull('effective_to')->orWhereDate('effective_to', '>=', $today)))
             ->count();
 
-        return $withoutSchedule > 0 ? ["Sin horario asignado: {$withoutSchedule} empleado(s) activo(s). No generan retardos ni faltas."] : [];
+        $alerts = $withoutSchedule > 0 ? ["Sin horario asignado: {$withoutSchedule} empleado(s) activo(s). No generan retardos ni faltas."] : [];
+
+        // RF-DEV-10: 5 o más intentos rechazados de equipos no autorizados en la última hora.
+        if ($user->can('devices.manage')) {
+            $rejected = SecurityEvent::whereIn('event_type', ['UNAUTHORIZED_DEVICE', 'REVOKED_DEVICE_USED'])->where('created_at', '>=', now()->subHour())->count();
+            if ($rejected >= 5) {
+                $alerts[] = "Seguridad: {$rejected} intentos rechazados de equipos no autorizados en la última hora.";
+            }
+        }
+
+        return $alerts;
     }
 }

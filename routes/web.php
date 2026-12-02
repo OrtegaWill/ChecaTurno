@@ -7,10 +7,12 @@ use App\Http\Controllers\Admin;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\ClockController;
+use App\Http\Controllers\DeviceActivationController;
 use App\Http\Controllers\Employee;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Supervisor;
 use App\Http\Controllers\Team;
+use App\Http\Middleware\EnsureAuthorizedDevice;
 use Illuminate\Session\Middleware\AuthenticateSession;
 use Illuminate\Support\Facades\Route;
 
@@ -24,10 +26,14 @@ Route::middleware('guest')->group(function (): void {
     Route::post('/restablecer-contrasena', [PasswordResetController::class, 'update'])->name('password.update');
 });
 
-// Reloj checador: encabezado con empresa y ubicación configurables (la captura llega en la Fase 5;
-// la restricción por equipo autorizado, en la Fase 4).
-Route::get('/reloj', [ClockController::class, 'show'])->name('clock.show');
-Route::get('/reloj/encabezado', [ClockController::class, 'header'])->name('clock.header')->middleware('throttle:60,1');
+// Reloj checador (SPEC-04): solo navegadores con la credencial de una computadora activa.
+// La activación es pública: el código de un solo uso es la autorización (RF-DEV-03).
+Route::get('/reloj/activar', [DeviceActivationController::class, 'show'])->name('clock.activate');
+Route::post('/reloj/activar', [DeviceActivationController::class, 'store'])->name('clock.activate.store');
+Route::middleware([EnsureAuthorizedDevice::class, 'throttle:120,1'])->group(function (): void {
+    Route::get('/reloj', [ClockController::class, 'show'])->name('clock.show');
+    Route::get('/reloj/encabezado', [ClockController::class, 'header'])->name('clock.header');
+});
 
 Route::middleware(['auth', AuthenticateSession::class])->group(function (): void {
     Route::get('/', HomeController::class)->name('home');
@@ -91,6 +97,16 @@ Route::middleware(['auth', AuthenticateSession::class])->group(function (): void
             Route::post('/horarios/{schedule}/duplicar', [Admin\ScheduleController::class, 'duplicate'])->name('schedules.duplicate');
             Route::post('/empleados/{employee}/horarios', [Admin\AssignmentController::class, 'store'])->name('assignments.store');
             Route::put('/empleados/{employee}/horarios/{assignment}/cerrar', [Admin\AssignmentController::class, 'close'])->name('assignments.close');
+        });
+
+        Route::middleware('can:devices.manage')->prefix('computadoras')->name('devices.')->group(function (): void {
+            Route::get('/', [Admin\DeviceController::class, 'index'])->name('index');
+            Route::post('/', [Admin\DeviceController::class, 'store'])->name('store');
+            Route::get('/{device}', [Admin\DeviceController::class, 'show'])->whereNumber('device')->name('show');
+            Route::post('/{device}/codigo', [Admin\DeviceController::class, 'newCode'])->whereNumber('device')->name('code');
+            Route::post('/{device}/desactivar', [Admin\DeviceController::class, 'disable'])->whereNumber('device')->name('disable');
+            Route::post('/{device}/reactivar', [Admin\DeviceController::class, 'enable'])->whereNumber('device')->name('enable');
+            Route::post('/{device}/revocar', [Admin\DeviceController::class, 'revoke'])->whereNumber('device')->name('revoke');
         });
 
         Route::middleware('can:holidays.manage')->group(function (): void {

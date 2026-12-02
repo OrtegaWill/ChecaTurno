@@ -52,6 +52,19 @@
         @endforeach
         <div class="col-12 text-muted small">La nueva longitud aplica a los NIP que se generen de ahora en adelante.</div>
     </div></div>
+    <div class="card mb-3"><div class="card-header">Computadoras autorizadas</div><div class="card-body row g-3">
+        <div class="col-md-4"><label class="form-label" for="activation_code_minutes">Vigencia del código de activación (min)</label>
+            <input id="activation_code_minutes" name="activation_code_minutes" type="number" min="5" max="60" value="{{ old('activation_code_minutes', $values['activation_code_minutes']) }}" class="form-control {{ $err('activation_code_minutes') }}">@error('activation_code_minutes')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
+        <div class="col-md-4"><label class="form-label" for="device_ip_restriction_enabled">Restringir el checador por IP</label>
+            <select id="device_ip_restriction_enabled" name="device_ip_restriction_enabled" class="form-select {{ $err('device_ip_restriction_enabled') }}">
+                <option value="0" @selected(! old('device_ip_restriction_enabled', $values['device_ip_restriction_enabled']))>No</option>
+                <option value="1" @selected((bool) old('device_ip_restriction_enabled', $values['device_ip_restriction_enabled']))>Sí, solo desde las IP permitidas</option>
+            </select>@error('device_ip_restriction_enabled')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
+        <div class="col-md-4"><label class="form-label" for="device_allowed_ips">IP o rangos permitidos</label>
+            <textarea id="device_allowed_ips" name="device_allowed_ips" rows="2" class="form-control {{ $err('device_allowed_ips') }}" placeholder="200.10.5.4, 200.10.5.0/24">{{ old('device_allowed_ips', implode(', ', (array) $values['device_allowed_ips'])) }}</textarea>
+            @error('device_allowed_ips')<div class="invalid-feedback">{{ $message }}</div>@enderror
+            <div class="form-text">Separadas por coma o espacio. Aplica al checador, no a los paneles.</div></div>
+    </div></div>
     <button class="btn btn-primary">Guardar configuración</button>
 </form>
 @endsection
