@@ -12,3 +12,5 @@ Artisan::command('inspire', function () {
 Schedule::command('attendance:evaluate')->everyMinute()->withoutOverlapping();
 // SPEC-06 §8: referencia de hora una vez al día.
 Schedule::command('clock:check-drift')->dailyAt('03:00');
+// H10: respaldo propio diario (el administrador conserva además una copia fuera del servidor).
+Schedule::command('db:backup --verify --keep=14')->dailyAt('02:30')->withoutOverlapping();

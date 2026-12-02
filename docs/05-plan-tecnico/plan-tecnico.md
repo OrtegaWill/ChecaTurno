@@ -76,6 +76,8 @@ Entregas: bandeja de incidencias, justificaciones, correcciones con aprobación,
 
 Pruebas de roles completas, seguridad (OWASP con `security-audit`), rendimiento, despliegue en Hostinger, cron, respaldos con **prueba de restauración**, manual del administrador, capacitación, aviso de privacidad (D-8).
 
+**Estado de implementación (PR de Fase 8):** hecho lo que se puede construir y probar sin el servidor real: barrido de roles sobre todas las rutas (`RoleSweepTest`, CA-ROL-06), `checaturno:preflight` (lista H1 a H12 ejecutable), `db:backup --verify` con alerta en el panel y programación diaria, revisión de seguridad y de rendimiento ([`pruebas-finales.md`](../08-operacion/pruebas-finales.md)), guía de despliegue, procedimiento de respaldos y restauración, manual del administrador con plan de capacitación y borrador del aviso de privacidad ([`08-operacion/`](../08-operacion/)). **Pendiente y no automatizable:** confirmar el plan de Hostinger (D-1), el despliegue real y su verificación, la **prueba de restauración** con datos reales (bitácora vacía), la capacitación, la validación legal del aviso de privacidad (D-8) y la prueba con Playwright (arrastrada desde las Fases 5 a 7). Ver D-13.
+
 ## Orden y dependencias
 
 ```

@@ -41,3 +41,14 @@ jobs:
       - run: vendor/bin/pint --test
       - run: vendor/bin/phpstan analyse --memory-limit=1G --no-progress
       - run: vendor/bin/pest
+      # Fase 8 (H10, ADR-014): el respaldo propio se genera, se verifica y se restaura de verdad contra MySQL.
+      - name: Respaldo y restauración (humo)
+        run: |
+          php artisan migrate:fresh --force
+          php artisan db:backup --verify
+          mysql -h127.0.0.1 -uroot -psecret -e "CREATE DATABASE checaturno_restore"
+          gunzip -c storage/app/private/backups/checaturno-*.sql.gz | mysql -h127.0.0.1 -uroot -psecret checaturno_restore
+          origin=$(mysql -h127.0.0.1 -uroot -psecret -N -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='checaturno_test'")
+          restored=$(mysql -h127.0.0.1 -uroot -psecret -N -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='checaturno_restore'")
+          echo "tablas origen=$origin restauradas=$restored"
+          test "$origin" = "$restored" && test "$origin" -gt 20

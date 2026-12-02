@@ -26,7 +26,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->trustProxies(at: '*'); // Hostinger: IP real vía X-Forwarded-For (H12)
+        // Hostinger: IP real vía X-Forwarded-For (H12). `*` confía en cualquier intermediario; si el hosting publica
+        // las IP de su proxy, fíjelas en TRUSTED_PROXIES (separadas por comas) para que nadie falsifique su IP.
+        $middleware->trustProxies(at: ($proxies = (string) env('TRUSTED_PROXIES', '*')) === '*' ? '*' : array_map('trim', explode(',', $proxies)));
         $middleware->redirectGuestsTo(fn () => route('login'));
         $middleware->redirectUsersTo(fn () => route('home'));
         // RNF-DEV-03: la cookie del equipo no se cifra con APP_KEY; rotar la clave no revoca equipos.

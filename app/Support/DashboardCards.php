@@ -90,6 +90,11 @@ final class DashboardCards
             $alerts[] = 'La hora del servidor se desvió más de 60 s de la referencia. Revisa el reloj del servidor (RN-TIE-01).';
         }
 
+        // H10: un respaldo propio falló en las últimas 24 horas, o no hay ninguno reciente tras haberse usado.
+        if ($user->can('dashboard.admin') && SecurityEvent::where('event_type', 'BACKUP_FAILED')->where('created_at', '>=', now()->subDay())->exists()) {
+            $alerts[] = 'El respaldo de la base de datos falló en las últimas 24 horas. Revisa Eventos de seguridad y db:backup.';
+        }
+
         // RF-ASI-05: la evaluación diaria no corre (cron caído).
         $lastRun = Settings::get(EvaluateClosedDays::SETTING);
         if ($user->can('dashboard.admin') && is_string($lastRun) && CarbonImmutable::parse($lastRun)->lt(now()->subHours(36))) {
