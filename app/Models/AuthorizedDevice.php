@@ -30,6 +30,7 @@ class AuthorizedDevice extends Model
             'activated_at' => 'datetime',
             'last_used_at' => 'datetime',
             'disabled_at' => 'datetime',
+            'ip_anomaly_at' => 'datetime',
             'revoked_at' => 'datetime',
         ];
     }

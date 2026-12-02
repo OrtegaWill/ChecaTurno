@@ -85,3 +85,12 @@ Decisión de diseño: se mantienen **dos botones explícitos** como en el mockup
 | CA-CHK-11 | Cuando el administrador cambia el nombre de la empresa, entonces el reloj lo muestra en ≤ 5 min. |
 | CA-CHK-12 | Un empleado con `TERMINATED` no puede checar y recibe el mensaje genérico. |
 | CA-CHK-13 | Una checada desde la pantalla nunca contiene la hora enviada por el navegador (prueba: se envía una hora falsa y se ignora). |
+
+## 8. Notas de implementación (Fase 5)
+
+- Rutas: `GET /reloj/hora`, `POST /reloj/registrar` (junto a `/reloj`, no `/checador/*`).
+- Con el NIP pendiente de cambio, el servidor responde 409 `nip_change_required`; el reloj pide el NIP nuevo y reenvía con el mismo `request_id`.
+- Los errores de credenciales son un solo mensaje, también para empleado dado de baja o bloqueado (sin distinguir). Incluye la sugerencia de esperar o pedir desbloqueo.
+- Con comida habilitada la secuencia es estricta (ENTRY → MEAL_START → MEAL_END → EXIT); quien no toma comida no puede salir directo. Se decide antes de activarla (SPEC-06 §6).
+- Una jornada abierta más allá del máximo (16 h) ya no admite salida: solo una entrada nueva; el cierre diario la marca como omitida.
+- El estado de la pantalla tras un éxito es verde, o amarillo cuando es retardo.

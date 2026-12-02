@@ -35,4 +35,7 @@ return [
         ],
     ],
 
+    // RN-TIE-01: fuente externa de hora (solo se lee su cabecera Date).
+    'time_reference_url' => env('TIME_REFERENCE_URL', 'https://www.google.com'),
+
 ];

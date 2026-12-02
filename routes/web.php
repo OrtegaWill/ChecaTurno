@@ -33,6 +33,8 @@ Route::post('/reloj/activar', [DeviceActivationController::class, 'store'])->nam
 Route::middleware([EnsureAuthorizedDevice::class, 'throttle:120,1'])->group(function (): void {
     Route::get('/reloj', [ClockController::class, 'show'])->name('clock.show');
     Route::get('/reloj/encabezado', [ClockController::class, 'header'])->name('clock.header');
+    Route::get('/reloj/hora', [ClockController::class, 'time'])->name('clock.time');
+    Route::post('/reloj/registrar', [ClockController::class, 'punch'])->name('clock.punch');
 });
 
 Route::middleware(['auth', AuthenticateSession::class])->group(function (): void {
@@ -106,6 +108,8 @@ Route::middleware(['auth', AuthenticateSession::class])->group(function (): void
             Route::post('/{device}/codigo', [Admin\DeviceController::class, 'newCode'])->whereNumber('device')->name('code');
             Route::post('/{device}/desactivar', [Admin\DeviceController::class, 'disable'])->whereNumber('device')->name('disable');
             Route::post('/{device}/reactivar', [Admin\DeviceController::class, 'enable'])->whereNumber('device')->name('enable');
+            Route::post('/revision', [Admin\DeviceController::class, 'review'])->name('review');
+            Route::post('/{device}/confirmar-red', [Admin\DeviceController::class, 'confirmNetwork'])->whereNumber('device')->name('network');
             Route::post('/{device}/revocar', [Admin\DeviceController::class, 'revoke'])->whereNumber('device')->name('revoke');
         });
 

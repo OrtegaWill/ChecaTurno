@@ -19,6 +19,13 @@
     @error('device')<div class="alert alert-danger">{{ $message }}</div>@enderror
     @error('reason')<div class="alert alert-danger">{{ $message }}</div>@enderror
 
+    @if (\App\Actions\Devices\ReviewDevices::isDue())
+        <form method="POST" action="{{ route('admin.devices.review') }}" class="alert alert-warning d-flex justify-content-between align-items-center">@csrf
+            <span>Toca la revisión mensual de equipos activos: confirma que cada uno sigue en uso y en su lugar.</span>
+            <button class="btn btn-sm btn-warning">Marcar revisión realizada</button>
+        </form>
+    @endif
+
     <div class="mb-3 d-flex gap-2 flex-wrap">
         <a class="btn btn-sm {{ $status ? 'btn-outline-secondary' : 'btn-secondary' }}" href="{{ route('admin.devices.index') }}">Todos</a>
         @foreach ($statuses as $s)
@@ -32,7 +39,7 @@
         @forelse ($devices as $d)
             <tr>
                 <td><a href="{{ route('admin.devices.show', $d) }}">{{ $d->name }}</a></td>
-                <td><span class="badge text-bg-{{ $d->status->badge() }}">{{ $d->status->label() }}</span></td>
+                <td><span class="badge text-bg-{{ $d->status->badge() }}">{{ $d->status->label() }}</span>@if ($d->ip_anomaly_at) <span class="badge text-bg-warning" title="Usado desde una red distinta a la habitual">Cambio de IP</span>@endif</td>
                 <td>{{ $d->activated_at ? \App\Support\CompanyTime::format($d->activated_at) : '—' }}</td>
                 <td>{{ $d->last_used_at ? \App\Support\CompanyTime::format($d->last_used_at) : '—' }}</td>
                 <td>{{ $d->last_ip ?? '—' }}</td>

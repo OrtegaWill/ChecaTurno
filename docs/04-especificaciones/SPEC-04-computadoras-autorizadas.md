@@ -116,4 +116,6 @@ Pruebas de característica Pest para cada criterio; pruebas de seguridad con la 
 - El middleware deja el equipo en `request()->attributes['authorized_device']` para que la Fase 5 guarde `device_id` en cada checada (**CA-DEV-10 se cierra en la Fase 5**).
 - La cookie `__Host-ct_device` queda fuera del cifrado de cookies. Exige HTTPS (en local, `localhost` lo acepta).
 - Restricción por IP (RNF-DEV-06) y vigencia del código se editan en Configuración.
-- **Pendientes de §5:** marca de advertencia por cambio anómalo de IP y recordatorio mensual de revisión de equipos.
+- **CA-DEV-10 (Fase 5):** cada checada guarda `device_id`; la ficha del equipo muestra cuántas checadas registró.
+- **Cambio anómalo de IP (§5.2, Fase 5):** la red habitual es el /24 (IPv4) o /48 (IPv6) de la primera IP vista tras activar. Si una solicitud llega desde otra red se marca el equipo (`ip_anomaly_at`, evento `DEVICE_IP_ANOMALY`, alerta en el dashboard); el administrador la confirma como habitual o revoca el equipo. No bloquea la checada: solo advierte.
+- **Recordatorio mensual (§5.5, Fase 5):** el dashboard avisa cuando pasaron 30 días desde la última revisión (o desde la activación más antigua si nunca hubo). El botón «Marcar revisión realizada» en Computadoras lo registra en auditoría.

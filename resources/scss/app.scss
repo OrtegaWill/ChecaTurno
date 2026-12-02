@@ -3,3 +3,10 @@
 body { background-color: #f5f6f8; }
 .ct-sidebar { min-height: 100vh; }
 .ct-card-value { font-size: 2rem; font-weight: 600; }
+
+/* Reloj checador (SPEC-05 RF-CHK-15): legible a 1 m. */
+.ck-body { background-color: #f0f4fa; }
+.ck-header { background-color: #1d4a7a; color: #fff; }
+.ck-time { font-size: clamp(4.5rem, 12vw, 7rem); font-weight: 700; color: #123a66; font-variant-numeric: tabular-nums; line-height: 1; }
+.ck-btn { min-height: 4.5rem; font-size: 1.4rem; font-weight: 600; }
+.ck-status { min-height: 5rem; }

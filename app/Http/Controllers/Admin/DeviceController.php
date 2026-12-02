@@ -7,9 +7,11 @@ namespace App\Http\Controllers\Admin;
 use App\Actions\Devices\ChangeDeviceStatus;
 use App\Actions\Devices\CreateDevice;
 use App\Actions\Devices\IssueActivationCode;
+use App\Actions\Devices\ReviewDevices;
 use App\Enums\DeviceStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\DeviceRequest;
+use App\Models\AttendanceRecord;
 use App\Models\AuditLog;
 use App\Models\AuthorizedDevice;
 use App\Models\SecurityEvent;
@@ -47,7 +49,7 @@ final class DeviceController extends Controller
             ->latest('id')->limit(50)->get();
         $rejected = SecurityEvent::query()->where('device_id', $device->id)->latest('id')->limit(20)->get();
 
-        return view('admin.devices.show', ['device' => $device->load('createdBy:id,name'), 'audit' => $audit, 'rejected' => $rejected]);
+        return view('admin.devices.show', ['device' => $device->load('createdBy:id,name'), 'audit' => $audit, 'rejected' => $rejected, 'punchCount' => AttendanceRecord::where('device_id', $device->id)->count()]);
     }
 
     public function store(DeviceRequest $request, CreateDevice $create): RedirectResponse
@@ -63,6 +65,22 @@ final class DeviceController extends Controller
         $result = $issue->handle($device);
 
         return $this->withCode(redirect()->route('admin.devices.index'), $device, $result['code'], $result['expires_at']);
+    }
+
+    /** Revisión mensual realizada (SPEC-04 §5.5). */
+    public function review(ReviewDevices $review, Request $request): RedirectResponse
+    {
+        $review->markReviewed($request->user()?->id);
+
+        return back()->with('status', 'Revisión de equipos registrada.');
+    }
+
+    /** Confirma la red nueva de un equipo marcado por cambio anómalo de IP (SPEC-04 §5.2). */
+    public function confirmNetwork(AuthorizedDevice $device, ReviewDevices $review): RedirectResponse
+    {
+        $review->confirmNetwork($device);
+
+        return back()->with('status', "«{$device->name}»: la red nueva queda como habitual.");
     }
 
     public function disable(AuthorizedDevice $device, ChangeDeviceStatus $change): RedirectResponse

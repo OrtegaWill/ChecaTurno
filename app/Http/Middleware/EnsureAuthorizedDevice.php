@@ -8,6 +8,7 @@ use App\Enums\DeviceStatus;
 use App\Models\AuthorizedDevice;
 use App\Support\Audit;
 use App\Support\DeviceCredential;
+use App\Support\DeviceNetwork;
 use App\Support\Settings;
 use Closure;
 use Illuminate\Http\Request;
@@ -44,6 +45,7 @@ final class EnsureAuthorizedDevice
             return $this->reject($request, 'UNAUTHORIZED_DEVICE', $device, 'IP fuera de las permitidas');
         }
 
+        $this->flagAnomalousIp($device, $request);
         $this->touch($device, $request);
         $request->attributes->set(self::ATTRIBUTE, $device);
 
@@ -75,6 +77,31 @@ final class EnsureAuthorizedDevice
         $allowed = Settings::get('device_allowed_ips', []);
 
         return is_array($allowed) && $allowed !== [] && IpUtils::checkIp($ip, array_map('strval', $allowed));
+    }
+
+    /**
+     * SPEC-04 §5.2: marca de advertencia cuando la IP sale de la red habitual del equipo (copia de credencial
+     * o cambio de red). La primera IP vista fija la red habitual; el administrador confirma o revoca.
+     */
+    private function flagAnomalousIp(AuthorizedDevice $device, Request $request): void
+    {
+        $network = DeviceNetwork::of($request->ip());
+        if ($network === null) {
+            return;
+        }
+
+        if ($device->usual_network === null) {
+            AuthorizedDevice::whereKey($device->getKey())->update(['usual_network' => $network]);
+
+            return;
+        }
+
+        if ($network === $device->usual_network || $device->ip_anomaly_at !== null) {
+            return;
+        }
+
+        AuthorizedDevice::whereKey($device->getKey())->update(['ip_anomaly_at' => now(), 'ip_anomaly_ip' => $request->ip()]);
+        Audit::security('DEVICE_IP_ANOMALY', null, "Equipo #{$device->getKey()} usado fuera de su red habitual", $device->getKey());
     }
 
     /** Máximo una escritura por minuto por equipo (SPEC-04 §3.2). */
