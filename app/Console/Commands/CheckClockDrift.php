@@ -31,7 +31,7 @@ final class CheckClockDrift extends Command
             return self::SUCCESS;
         }
 
-        if ($header === '' || $header === null) {
+        if ($header === '') {
             $this->warn('La referencia no devolvió fecha; se omite.');
 
             return self::SUCCESS;

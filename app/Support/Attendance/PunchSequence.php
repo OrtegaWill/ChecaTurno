@@ -34,8 +34,7 @@ final class PunchSequence
         $next = match ($last->event_type) {
             PunchEvent::Entry => $meal ? PunchEvent::MealStart : PunchEvent::Exit,
             PunchEvent::MealStart => PunchEvent::MealEnd,
-            PunchEvent::MealEnd => PunchEvent::Exit,
-            PunchEvent::Exit => PunchEvent::Entry,
+            default => PunchEvent::Exit,
         };
 
         return new PunchState($last, true, false, [$next], $last->local_work_date->toDateString());

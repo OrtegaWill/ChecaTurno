@@ -126,7 +126,7 @@ final class RecordPunch
         $active = $employee?->status === EmployeeStatus::Active;
 
         // Siempre se compara contra un hash, exista o no el empleado (RNF-CHK-02).
-        $valid = Hash::check($nip, $employee?->nip_hash ?? self::DUMMY_HASH);
+        $valid = Hash::check($nip, $employee->nip_hash ?? self::DUMMY_HASH);
 
         if ($employee === null || ! $active || $locked || ! $valid) {
             $this->registerFailure($device, $request, $employee, $active && ! $locked);

@@ -13,7 +13,7 @@ use App\Support\Attendance\DayCoverage;
 use App\Support\Attendance\WorkdayPlan;
 use App\Support\CompanyTime;
 use App\Support\Settings;
-use Illuminate\Database\UniqueConstraintViolation;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -98,7 +98,7 @@ final class EvaluateDay
 
                 return true;
             });
-        } catch (UniqueConstraintViolation) {
+        } catch (UniqueConstraintViolationException) {
             return false; // otra ejecución la creó primero
         }
     }
