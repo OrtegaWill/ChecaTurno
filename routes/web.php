@@ -7,11 +7,15 @@ use App\Http\Controllers\Admin;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\ClockController;
+use App\Http\Controllers\CorrectionController;
 use App\Http\Controllers\DeviceActivationController;
 use App\Http\Controllers\Employee;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\IncidentController;
+use App\Http\Controllers\RequestReviewController;
 use App\Http\Controllers\Supervisor;
 use App\Http\Controllers\Team;
+use App\Http\Controllers\VacationCalendarController;
 use App\Http\Middleware\EnsureAuthorizedDevice;
 use Illuminate\Session\Middleware\AuthenticateSession;
 use Illuminate\Support\Facades\Route;
@@ -49,6 +53,47 @@ Route::middleware(['auth', AuthenticateSession::class])->group(function (): void
 
     // Portal del empleado (/mi): funciones personales.
     Route::get('/mi', Employee\HomeController::class)->middleware('can:self.view')->name('me.home');
+
+    // Mis vacaciones y permisos (SPEC-07): el empleado solicita y cancela las suyas.
+    Route::prefix('mi')->name('me.')->middleware('can:requests.create')->group(function (): void {
+        Route::get('/vacaciones', [Employee\VacationController::class, 'index'])->name('vacations.index');
+        Route::post('/vacaciones', [Employee\VacationController::class, 'store'])->name('vacations.store');
+        Route::post('/vacaciones/{vacation}/cancelar', [Employee\VacationController::class, 'cancel'])->whereNumber('vacation')->middleware('can:requests.cancel')->name('vacations.cancel');
+        Route::get('/permisos', [Employee\PermissionController::class, 'index'])->name('permissions.index');
+        Route::post('/permisos', [Employee\PermissionController::class, 'store'])->name('permissions.store');
+        Route::post('/permisos/{permission}/cancelar', [Employee\PermissionController::class, 'cancel'])->whereNumber('permission')->middleware('can:requests.cancel')->name('permissions.cancel');
+    });
+
+    // Incidencias (SPEC-06 §5): cada rol ve las suyas, las de su equipo o todas (incidents.view).
+    Route::prefix('incidencias')->name('incidents.')->middleware('can:incidents.view')->group(function (): void {
+        Route::get('/', [IncidentController::class, 'index'])->name('index');
+        Route::get('/crear', [IncidentController::class, 'create'])->middleware('can:incidents.create')->name('create');
+        Route::post('/', [IncidentController::class, 'store'])->middleware('can:incidents.create')->name('store');
+        Route::get('/{incident}', [IncidentController::class, 'show'])->whereNumber('incident')->name('show');
+        Route::post('/{incident}/justificar', [IncidentController::class, 'justify'])->whereNumber('incident')->middleware('can:incidents.review')->name('justify');
+        Route::post('/{incident}/rechazar', [IncidentController::class, 'reject'])->whereNumber('incident')->middleware('can:incidents.review')->name('reject');
+    });
+
+    // Bandeja de solicitudes y calendario de ausencias para quien autoriza (requests.review).
+    Route::middleware('can:requests.review')->group(function (): void {
+        Route::get('/solicitudes', [RequestReviewController::class, 'index'])->name('requests.index');
+        Route::post('/solicitudes/vacaciones/{vacation}/aprobar', [RequestReviewController::class, 'approveVacation'])->whereNumber('vacation')->name('requests.vacations.approve');
+        Route::post('/solicitudes/vacaciones/{vacation}/rechazar', [RequestReviewController::class, 'rejectVacation'])->whereNumber('vacation')->name('requests.vacations.reject');
+        Route::post('/solicitudes/vacaciones/{vacation}/cancelar', [RequestReviewController::class, 'cancelVacation'])->whereNumber('vacation')->name('requests.vacations.cancel');
+        Route::post('/solicitudes/permisos/{permission}/aprobar', [RequestReviewController::class, 'approvePermission'])->whereNumber('permission')->name('requests.permissions.approve');
+        Route::post('/solicitudes/permisos/{permission}/rechazar', [RequestReviewController::class, 'rejectPermission'])->whereNumber('permission')->name('requests.permissions.reject');
+        Route::get('/calendario-vacaciones', VacationCalendarController::class)->name('vacation-calendar');
+    });
+
+    // Correcciones de checadas (SPEC-06 §7): el supervisor propone, el administrador aprueba.
+    Route::prefix('correcciones')->name('corrections.')->middleware('can:corrections.propose')->group(function (): void {
+        Route::get('/', [CorrectionController::class, 'index'])->name('index');
+        Route::post('/buscar', [CorrectionController::class, 'search'])->name('search');
+        Route::get('/empleado/{employee}/{date}', [CorrectionController::class, 'day'])->whereNumber('employee')->where('date', '\d{4}-\d{2}-\d{2}')->name('day');
+        Route::post('/empleado/{employee}/{date}', [CorrectionController::class, 'store'])->whereNumber('employee')->where('date', '\d{4}-\d{2}-\d{2}')->name('store');
+        Route::post('/{correction}/aprobar', [CorrectionController::class, 'approve'])->whereNumber('correction')->middleware('can:corrections.approve')->name('approve');
+        Route::post('/{correction}/rechazar', [CorrectionController::class, 'reject'])->whereNumber('correction')->middleware('can:corrections.approve')->name('reject');
+    });
 
     // Panel del supervisor (/equipo).
     Route::prefix('equipo')->name('team.')->middleware('can:dashboard.team')->group(function (): void {
@@ -124,6 +169,12 @@ Route::middleware(['auth', AuthenticateSession::class])->group(function (): void
         Route::middleware('can:settings.manage')->group(function (): void {
             Route::get('/configuracion', [Admin\SettingsController::class, 'edit'])->name('settings.edit');
             Route::put('/configuracion', [Admin\SettingsController::class, 'update'])->name('settings.update');
+        });
+
+        Route::middleware('can:balances.manage')->group(function (): void {
+            Route::get('/saldos-vacaciones', [Admin\VacationBalanceController::class, 'index'])->name('balances.index');
+            Route::get('/saldos-vacaciones/{employee}', [Admin\VacationBalanceController::class, 'show'])->whereNumber('employee')->name('balances.show');
+            Route::post('/saldos-vacaciones/{employee}', [Admin\VacationBalanceController::class, 'adjust'])->whereNumber('employee')->name('balances.adjust');
         });
 
         Route::middleware('can:audit.view')->group(function (): void {

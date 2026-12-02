@@ -15,7 +15,7 @@ final class DashboardController extends Controller
     public function __invoke(): View
     {
         return view('supervisor.dashboard', [
-            'cards' => DashboardCards::cards(),
+            'cards' => DashboardCards::cards(request()->user()),
             'alerts' => DashboardCards::alerts(request()->user()),
             'teamSize' => Employee::query()->visibleTo(request()->user())->where('status', 'ACTIVE')->count(),
         ]);

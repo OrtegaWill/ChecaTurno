@@ -59,6 +59,8 @@ Entregas: pantalla del reloj según el mockup vigente (Bootstrap), `GET /checado
 
 ## Fase 6 · Incidencias, vacaciones, permisos y portal
 
+**Estado de implementación (PR de Fase 6):** hecho `attendance_corrections`, `vacation_balances`, `vacation_balance_movements`, `vacation_requests` y `permission_requests` con las llaves foráneas de `attendance_incidents`; bandeja de incidencias (`/incidencias`: filtros, justificar, rechazar, incidencias manuales); solicitudes del empleado (`/mi/vacaciones`, `/mi/permisos`), bandeja de solicitudes y calendario de ausencias para quien autoriza (`/solicitudes`, `/calendario-vacaciones`); saldos del administrador (`/admin/saldos-vacaciones`); correcciones de checadas (`/correcciones`: el supervisor propone, el administrador aprueba, o se aprueba en el mismo acto si propone el administrador); `DayCoverage` real, `effective()` en el cálculo, el cierre y la secuencia del reloj, y recálculo del día tras una corrección (RF-ASI-04). Incluye la salida directa con comida activada (ADR-011). Pendiente: RN-COR-06 (Fase 7), correo opcional al supervisor (RF: «bandeja en pantalla» cubierta) y la prueba con Playwright. Ver D-10 y D-11.
+
 **Specs:** SPEC-06 (§5, §7), SPEC-07. Migraciones: `attendance_corrections`, `vacation_*`, `permission_requests`.
 Entregas: bandeja de incidencias, justificaciones, correcciones con aprobación, saldos y solicitudes, calendario, portal del empleado.
 **Aceptación:** CA-VAC, CA-PER, CA-ASI-07, CA-ASI-10.

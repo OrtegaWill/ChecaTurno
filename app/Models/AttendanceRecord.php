@@ -5,13 +5,15 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Enums\PunchEvent;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use LogicException;
 
 /**
- * Checada. Nunca se edita ni se borra (RN-ASI-06, CA-ASI-11): las correcciones son movimientos nuevos (Fase 6).
- * Se crea solo con `RecordPunch`; por eso no hay atributos fillable.
+ * Checada. Nunca se edita ni se borra (RN-ASI-06, CA-ASI-11): las correcciones son movimientos nuevos (`AttendanceCorrection`).
+ * Se crea solo con `RecordPunch` o con una corrección aprobada; por eso no hay atributos fillable.
  */
 class AttendanceRecord extends Model
 {
@@ -49,5 +51,26 @@ class AttendanceRecord extends Model
     public function device(): BelongsTo
     {
         return $this->belongsTo(AuthorizedDevice::class, 'device_id');
+    }
+
+    /** @return HasMany<AttendanceCorrection, $this> */
+    public function corrections(): HasMany
+    {
+        return $this->hasMany(AttendanceCorrection::class, 'attendance_record_id');
+    }
+
+    /**
+     * Checadas que cuentan para el cálculo: las que no fueron anuladas ni sustituidas por una corrección
+     * aprobada (SPEC-06 §7, RN-COR-04). Las pendientes no alteran nada.
+     *
+     * @param  Builder<AttendanceRecord>  $query
+     * @return Builder<AttendanceRecord>
+     */
+    public function scopeEffective(Builder $query): Builder
+    {
+        return $query->whereNotExists(fn ($q) => $q->selectRaw('1')->from('attendance_corrections as c')
+            ->whereColumn('c.attendance_record_id', 'attendance_records.id')
+            ->where('c.status', AttendanceCorrection::APPROVED)
+            ->whereIn('c.correction_type', ['VOID', 'REPLACEMENT']));
     }
 }

@@ -14,6 +14,9 @@
 | **D-8** | Retención de datos y aviso de privacidad | No purgar checadas ni auditoría en la v1; Bella Qeen publica un aviso de privacidad a sus empleados antes de operar (LFPDPPP) y conserva los controles de asistencia durante la relación laboral y después, según indique su asesoría legal | Política de depuración por años |
 | **D-9** | "Diseño DWP" en la arquitectura original | Se interpreta como diseño **web adaptable** (*responsive*) | Confirmar o corregir el término |
 
+| **D-10** | Reglas de solicitudes que la spec no precisa (Fase 6) | Una solicitud de vacaciones no abarca dos años (se hacen dos); los días se descuentan del saldo del año de inicio; un permiso puede solicitarse con fechas pasadas (para justificar incidencias) y solo se valida contra traslape con aprobados; el permiso cubre una falta solo si abarca toda la jornada del día; un retardo o salida anticipada se justifican si su hora cae en el rango del permiso; el empleado cancela solo pendientes | Limitar permisos retroactivos a N días; permitir saldos que crucen de año |
+| **D-11** | RN-COR-06 («este periodo ya fue exportado») | Se implementa en la Fase 7, cuando exista el registro de exportaciones de prenómina | — |
+
 ## Puntos legales que requieren validación (no son decisión de Will, son confirmación con asesoría)
 
 - Jornada máxima y **reducción gradual a 40 horas** (reforma publicada en el DOF el 1 de mayo de 2026): ver [investigación](../07-investigacion/reloj-checador-mexico.md).

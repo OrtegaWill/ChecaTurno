@@ -91,6 +91,6 @@ Decisión de diseño: se mantienen **dos botones explícitos** como en el mockup
 - Rutas: `GET /reloj/hora`, `POST /reloj/registrar` (junto a `/reloj`, no `/checador/*`).
 - Con el NIP pendiente de cambio, el servidor responde 409 `nip_change_required`; el reloj pide el NIP nuevo y reenvía con el mismo `request_id`.
 - Los errores de credenciales son un solo mensaje, también para empleado dado de baja o bloqueado (sin distinguir). Incluye la sugerencia de esperar o pedir desbloqueo.
-- Con comida habilitada la secuencia es estricta (ENTRY → MEAL_START → MEAL_END → EXIT); quien no toma comida no puede salir directo. Se decide antes de activarla (SPEC-06 §6).
+- Con comida habilitada la secuencia es ENTRY → MEAL_START → MEAL_END → EXIT, pero **se permite la salida directa** (ENTRY → EXIT) si no se registró la comida (decisión de Fase 6, ADR-011). Una salida a comida sin regreso sigue siendo `MISSING_PUNCH`; la política de comida pagada o no se define antes de activarla (SPEC-06 §6).
 - Una jornada abierta más allá del máximo (16 h) ya no admite salida: solo una entrada nueva; el cierre diario la marca como omitida.
 - El estado de la pantalla tras un éxito es verde, o amarillo cuando es retardo.

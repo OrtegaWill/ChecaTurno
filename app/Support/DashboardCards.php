@@ -8,31 +8,43 @@ use App\Actions\Attendance\EvaluateClosedDays;
 use App\Actions\Devices\ReviewDevices;
 use App\Enums\DeviceStatus;
 use App\Enums\EmployeeStatus;
+use App\Enums\RequestStatus;
 use App\Models\AttendanceIncident;
 use App\Models\AttendanceRecord;
 use App\Models\AuthorizedDevice;
 use App\Models\Employee;
+use App\Models\PermissionRequest;
 use App\Models\SecurityEvent;
 use App\Models\User;
+use App\Models\VacationRequest;
 use Carbon\CarbonImmutable;
 
 /**
- * Estructura del dashboard (SPEC-08 §1). En la Fase 2 los valores son cero: las consultas reales
- * se enchufan en las Fases 3 a 6 reemplazando `value` en cada tarjeta.
+ * Estructura del dashboard (SPEC-08 §1). Los valores se enchufan por fases; las solicitudes
+ * pendientes respetan el alcance del usuario.
  */
 final class DashboardCards
 {
     /** @return list<array{key: string, title: string, value: int, hint: string, variant: string}> */
-    public static function cards(): array
+    public static function cards(?User $user = null): array
     {
         return [
             ['key' => 'present', 'title' => 'Presentes', 'value' => AttendanceRecord::query()->where('local_work_date', CompanyTime::now()->toDateString())->where('event_type', 'ENTRY')->distinct()->count('employee_id'), 'hint' => 'Con jornada abierta o cerrada hoy', 'variant' => 'success'],
             ['key' => 'absent', 'title' => 'Ausentes aún', 'value' => 0, 'hint' => 'Esperados y sin entrada', 'variant' => 'warning'],
             ['key' => 'late', 'title' => 'Retardos de hoy', 'value' => 0, 'hint' => 'Entradas después de la tolerancia', 'variant' => 'warning'],
-            ['key' => 'pending_requests', 'title' => 'Solicitudes pendientes', 'value' => 0, 'hint' => 'Vacaciones y permisos', 'variant' => 'primary'],
+            ['key' => 'pending_requests', 'title' => 'Solicitudes pendientes', 'value' => self::pendingRequests($user), 'hint' => 'Vacaciones y permisos', 'variant' => 'primary'],
             ['key' => 'open_incidents', 'title' => 'Incidencias abiertas', 'value' => AttendanceIncident::where('status', 'OPEN')->count(), 'hint' => 'Por revisar', 'variant' => 'danger'],
             ['key' => 'active_devices', 'title' => 'Equipos activos', 'value' => AuthorizedDevice::where('status', DeviceStatus::Active->value)->count(), 'hint' => 'Computadoras autorizadas', 'variant' => 'secondary'],
         ];
+    }
+
+    /** Solicitudes de vacaciones y permisos por resolver, dentro del alcance de quien mira (RF-VAC-04, RF-PER-03). */
+    private static function pendingRequests(?User $user): int
+    {
+        $employees = $user === null ? Employee::query()->select('id') : Employee::query()->inScopeOf($user, 'requests.review', false)->select('id');
+
+        return VacationRequest::query()->whereIn('employee_id', $employees)->where('status', RequestStatus::Pending->value)->count()
+            + PermissionRequest::query()->whereIn('employee_id', $employees)->where('status', RequestStatus::Pending->value)->count();
     }
 
     /**

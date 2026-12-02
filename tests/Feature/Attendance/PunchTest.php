@@ -293,3 +293,32 @@ it('RF-CHK-17 el cierre reconoce el modo de comida de la configuración en el fo
 
     $this->get(route('clock.show'))->assertSee('Salida a comida')->assertSee('Regreso de comida');
 });
+
+it('con comida activada se permite la salida directa si no se registró la comida', function () {
+    authorizeThisBrowser();
+    Settings::set('meal_break_enabled', true);
+    $employee = workEmployee();
+
+    at('09:00:00');
+    punch($employee, 'ENTRY')->assertOk();
+    at('13:00:00');
+    punch($employee, 'EXIT')->assertOk();
+
+    expect(AttendanceRecord::pluck('event_type')->map->value->all())->toBe(['ENTRY', 'EXIT']);
+});
+
+it('con comida activada la secuencia con comida sigue vigente y no se puede regresar sin salir', function () {
+    authorizeThisBrowser();
+    Settings::set('meal_break_enabled', true);
+    $employee = workEmployee();
+
+    at('09:00:00');
+    punch($employee, 'ENTRY')->assertOk();
+    at('13:00:00');
+    punch($employee, 'MEAL_START')->assertOk();
+    at('13:30:00');
+    punch($employee, 'EXIT')->assertStatus(422); // salió a comer: falta el regreso
+    punch($employee, 'MEAL_END')->assertOk();
+    at('18:00:00');
+    punch($employee, 'EXIT')->assertOk();
+});
