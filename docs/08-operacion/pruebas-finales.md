@@ -82,5 +82,5 @@ Bella Qeen opera con decenas de empleados, así que el margen es amplio. **Falta
 - Ubicación: `e2e/` y `playwright.config.ts`. Se corren con `npm run e2e` (la primera vez, `npm run e2e:install` y `npm run build`).
 - Cubren, por la interfaz real: activación de un equipo y checada con NIP (`clock.spec.ts`), solicitud y aprobación de vacaciones (`requests.spec.ts`), propuesta y aprobación de una corrección (`corrections.spec.ts`) y exportación a Excel con su rastro de auditoría (`reports.spec.ts`).
 - Datos: `E2eSeeder` (solo con `APP_ENV=e2e`) crea un administrador, un supervisor y un empleado de prueba. `global-setup.ts` reinicia la base en cada corrida y **se niega** a hacerlo si la base no contiene «test» o «e2e» en su nombre; en local usa `database/e2e.sqlite`.
-- CI: job `e2e` aparte del de Pest, con MySQL 8, un solo proceso, un reintento y reporte/trazas solo cuando falla.
+- CI: job `e2e` aparte del de Pest, con MySQL 8, un solo proceso, sin reintentos y reporte/trazas solo cuando falla.
 - Las pruebas no dependen de la hora del día ni de fechas fijas (fechas relativas a hoy, en `America/Mexico_City`).

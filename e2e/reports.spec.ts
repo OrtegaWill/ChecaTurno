@@ -19,7 +19,7 @@ test('el administrador exporta un reporte a Excel y queda en auditoría', async 
     expect(readFileSync(path as string).subarray(0, 2).toString()).toBe('PK'); // un .xlsx es un zip
 
     await page.goto('/admin/auditoria');
-    await expect(page.getByText(/Exportación de Asistencia semanal/).first()).toBeVisible();
+    await expect(page.getByRole('cell', { name: 'report.exported' }).first()).toBeVisible();
 });
 
 test('el empleado no ve reportes de otros ni puede exportar', async ({ page }) => {

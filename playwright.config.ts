@@ -28,8 +28,8 @@ export default defineConfig({
     workers: 1,
     fullyParallel: false,
     forbidOnly: !!process.env.CI,
-    // Un reintento absorbe una falla aislada de infraestructura; la traza solo se guarda en ese reintento.
-    retries: process.env.CI ? 1 : 0,
+    // Sin reintentos: los flujos cambian el estado de la base (checadas, solicitudes) y repetirlos daría falsos rojos.
+    retries: 0,
     timeout: 30_000,
     expect: { timeout: 7_000 },
     reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
@@ -38,7 +38,7 @@ export default defineConfig({
         baseURL,
         locale: 'es-MX',
         timezoneId: 'America/Mexico_City',
-        trace: 'on-first-retry',
+        trace: 'retain-on-failure',
         screenshot: 'only-on-failure',
     },
     projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],

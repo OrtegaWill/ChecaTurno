@@ -35,7 +35,9 @@ test('corrección de una checada omitida: propone el supervisor y aprueba el adm
     // La corrección crea una checada nueva con origen «Corrección», con autor y motivo en el historial.
     await admin.goto('/correcciones');
     await expect(admin.getByRole('row', { name: /Olvidó checar entrada/ })).toContainText('Aprobada');
-    await admin.getByRole('link', { name: new RegExp(date.split('-').reverse().join('/')) }).first().click();
+    await admin.getByLabel('Empleado').selectOption({ label: 'Elena Empleada Prueba' });
+    await admin.getByLabel('Fecha laboral').fill(date);
+    await admin.getByRole('button', { name: 'Ver checadas del día' }).click();
     await expect(admin.getByRole('row', { name: /Entrada/ }).first()).toContainText('Corrección');
 
     await supervisorContext.close();

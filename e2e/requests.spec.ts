@@ -16,7 +16,7 @@ test('solicitud y aprobación de vacaciones', async ({ browser }) => {
     await employee.getByRole('button', { name: 'Enviar solicitud' }).click();
     const mine = employee.getByRole('row', { name: /Pendiente/ });
     await expect(mine).toBeVisible();
-    await expect(mine).toContainText(/\b2\b/);
+    await expect(mine.locator('td').nth(1)).toHaveText('2'); // días hábiles solicitados
 
     const supervisorContext = await browser.newContext();
     const supervisor = await supervisorContext.newPage();

@@ -48,13 +48,16 @@ test.describe('Reloj checador', () => {
         await expect(clock.locator('#punch-status')).toHaveClass(/alert-(success|warning)/);
         await expect(clock.locator('#punch-status')).toContainText('Elena');
 
-        // 6. Una segunda checada inmediata se rechaza (intervalo mínimo / secuencia válida).
+        // 6. La pantalla se limpia sola a los 5 s (RF-CHK-07); se espera ese reinicio antes de la siguiente checada.
+        await expect(clock.locator('#punch-status')).toHaveClass(/alert-info/, { timeout: 10_000 });
+
+        // 7. Una segunda checada inmediata se rechaza (intervalo mínimo / secuencia válida).
         await clock.locator('#employee_code').fill(EMPLOYEE_CODE);
         await clock.locator('#nip').fill(NIP);
         await clock.getByRole('button', { name: 'Registrar salida' }).click();
         await expect(clock.locator('#punch-status')).toHaveClass(/alert-danger/);
 
-        // 7. El equipo aparece como activo en el panel del administrador.
+        // 8. El equipo aparece como activo en el panel del administrador.
         await admin.goto('/admin/computadoras');
         await expect(admin.getByRole('row', { name: /Recepción E2E/ })).toContainText('Activ');
 
