@@ -72,7 +72,15 @@ Bella Qeen opera con decenas de empleados, así que el margen es amplio. **Falta
 | T-3 | **Prueba de restauración** con un respaldo real y registro en la bitácora | Administrador | Sí |
 | T-4 | Medición de tiempos en el hosting (prenómina, dashboard) | Quien despliega | No |
 | T-5 | Prueba manual con datos reales de Bella Qeen (una semana en paralelo con el método actual) | Bella Qeen | Recomendado |
-| T-6 | Prueba de extremo a extremo con Playwright del flujo del reloj (arrastrada desde la Fase 5) | Desarrollo | No |
+| T-6 | ~~Prueba de extremo a extremo con Playwright~~ **Hecha**: `e2e/` (reloj, vacaciones, corrección, exportación) y job `e2e` del CI. Ver §6 | Desarrollo | No |
 | T-7 | Capacitación (plan en el [manual](manual-administrador.md#8-capacitación-sugerida-90-min)) | Administrador | Sí |
 | T-8 | Validación legal del [aviso de privacidad](aviso-privacidad-borrador.md) y su publicación (D-8) | Asesoría legal | Sí |
 | T-9 | Revisión legal de reglas laborales; **horas extra y tope semanal siguen sin implementarse** hasta que Will confirme las reglas (ADR-006) | Will / asesoría | No |
+
+## 6. Pruebas de extremo a extremo (Playwright)
+
+- Ubicación: `e2e/` y `playwright.config.ts`. Se corren con `npm run e2e` (la primera vez, `npm run e2e:install` y `npm run build`).
+- Cubren, por la interfaz real: activación de un equipo y checada con NIP (`clock.spec.ts`), solicitud y aprobación de vacaciones (`requests.spec.ts`), propuesta y aprobación de una corrección (`corrections.spec.ts`) y exportación a Excel con su rastro de auditoría (`reports.spec.ts`).
+- Datos: `E2eSeeder` (solo con `APP_ENV=e2e`) crea un administrador, un supervisor y un empleado de prueba. `global-setup.ts` reinicia la base en cada corrida y **se niega** a hacerlo si la base no contiene «test» o «e2e» en su nombre; en local usa `database/e2e.sqlite`.
+- CI: job `e2e` aparte del de Pest, con MySQL 8, un solo proceso, un reintento y reporte/trazas solo cuando falla.
+- Las pruebas no dependen de la hora del día ni de fechas fijas (fechas relativas a hoy, en `America/Mexico_City`).

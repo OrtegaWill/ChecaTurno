@@ -105,3 +105,5 @@ Primera entrega útil de punta a punta (recomendación del material original): F
 | Tareas programadas atrasadas | Recuperación de hasta 14 días y alerta (RF-ASI-05) |
 | Exportación lenta en hosting compartido | Bloques, por semana, ADR-009 |
 | Complejidad de las correcciones | Alcance `effective()` central y pruebas de secuencia |
+
+**Estado de implementación (Playwright, T-6):** cerrada la prueba de extremo a extremo arrastrada desde las Fases 5 a 8: reloj (activar equipo y checar con NIP), vacaciones, corrección de checada y exportación de reporte. Ver [`pruebas-finales.md`](../08-operacion/pruebas-finales.md) §6.
