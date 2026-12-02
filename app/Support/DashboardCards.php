@@ -4,12 +4,17 @@ declare(strict_types=1);
 
 namespace App\Support;
 
+use App\Actions\Attendance\EvaluateClosedDays;
+use App\Actions\Devices\ReviewDevices;
 use App\Enums\DeviceStatus;
 use App\Enums\EmployeeStatus;
+use App\Models\AttendanceIncident;
+use App\Models\AttendanceRecord;
 use App\Models\AuthorizedDevice;
 use App\Models\Employee;
 use App\Models\SecurityEvent;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 
 /**
  * Estructura del dashboard (SPEC-08 §1). En la Fase 2 los valores son cero: las consultas reales
@@ -21,11 +26,11 @@ final class DashboardCards
     public static function cards(): array
     {
         return [
-            ['key' => 'present', 'title' => 'Presentes', 'value' => 0, 'hint' => 'Con jornada abierta o cerrada hoy', 'variant' => 'success'],
+            ['key' => 'present', 'title' => 'Presentes', 'value' => AttendanceRecord::query()->where('local_work_date', CompanyTime::now()->toDateString())->where('event_type', 'ENTRY')->distinct()->count('employee_id'), 'hint' => 'Con jornada abierta o cerrada hoy', 'variant' => 'success'],
             ['key' => 'absent', 'title' => 'Ausentes aún', 'value' => 0, 'hint' => 'Esperados y sin entrada', 'variant' => 'warning'],
             ['key' => 'late', 'title' => 'Retardos de hoy', 'value' => 0, 'hint' => 'Entradas después de la tolerancia', 'variant' => 'warning'],
             ['key' => 'pending_requests', 'title' => 'Solicitudes pendientes', 'value' => 0, 'hint' => 'Vacaciones y permisos', 'variant' => 'primary'],
-            ['key' => 'open_incidents', 'title' => 'Incidencias abiertas', 'value' => 0, 'hint' => 'Por revisar', 'variant' => 'danger'],
+            ['key' => 'open_incidents', 'title' => 'Incidencias abiertas', 'value' => AttendanceIncident::where('status', 'OPEN')->count(), 'hint' => 'Por revisar', 'variant' => 'danger'],
             ['key' => 'active_devices', 'title' => 'Equipos activos', 'value' => AuthorizedDevice::where('status', DeviceStatus::Active->value)->count(), 'hint' => 'Computadoras autorizadas', 'variant' => 'secondary'],
         ];
     }
@@ -57,6 +62,26 @@ final class DashboardCards
             if ($rejected >= 5) {
                 $alerts[] = "Seguridad: {$rejected} intentos rechazados de equipos no autorizados en la última hora.";
             }
+
+            // SPEC-04 §5: cambio anómalo de IP y recordatorio mensual de revisión.
+            $anomalies = AuthorizedDevice::whereNotNull('ip_anomaly_at')->where('status', DeviceStatus::Active->value)->count();
+            if ($anomalies > 0) {
+                $alerts[] = "Equipos: {$anomalies} equipo(s) se usaron desde una red distinta a la habitual. Revísalos en Computadoras.";
+            }
+            if (ReviewDevices::isDue()) {
+                $alerts[] = 'Equipos: toca la revisión mensual de computadoras autorizadas.';
+            }
+        }
+
+        // RN-TIE-01: desviación del reloj del servidor en las últimas 24 horas.
+        if ($user->can('dashboard.admin') && SecurityEvent::where('event_type', 'CLOCK_DRIFT')->where('created_at', '>=', now()->subDay())->exists()) {
+            $alerts[] = 'La hora del servidor se desvió más de 60 s de la referencia. Revisa el reloj del servidor (RN-TIE-01).';
+        }
+
+        // RF-ASI-05: la evaluación diaria no corre (cron caído).
+        $lastRun = Settings::get(EvaluateClosedDays::SETTING);
+        if ($user->can('dashboard.admin') && is_string($lastRun) && CarbonImmutable::parse($lastRun)->lt(now()->subHours(36))) {
+            $alerts[] = 'La evaluación diaria de asistencia no se ha ejecutado en más de 36 horas. Revisa el cron (schedule:run).';
         }
 
         return $alerts;

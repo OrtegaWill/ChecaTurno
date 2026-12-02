@@ -9,6 +9,7 @@ use App\Models\AuthorizedDevice;
 use App\Models\DeviceActivationCode;
 use App\Support\Audit;
 use App\Support\DeviceCredential;
+use App\Support\DeviceNetwork;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -49,6 +50,9 @@ final class ActivateDevice
                 'revoked_by_user_id' => null,
                 'revocation_reason' => null,
                 'last_ip' => request()->ip(),
+                'usual_network' => DeviceNetwork::of(request()->ip()), // nueva credencial, nueva red habitual
+                'ip_anomaly_at' => null,
+                'ip_anomaly_ip' => null,
                 'user_agent_summary' => DeviceCredential::summarizeAgent(request()->userAgent()),
             ]);
 

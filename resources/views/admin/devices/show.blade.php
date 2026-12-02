@@ -9,6 +9,11 @@
         <dt class="col-sm-3">Activado</dt><dd class="col-sm-9">{{ $device->activated_at ? \App\Support\CompanyTime::format($device->activated_at) : '—' }}</dd>
         <dt class="col-sm-3">Último uso</dt><dd class="col-sm-9">{{ $device->last_used_at ? \App\Support\CompanyTime::format($device->last_used_at) : '—' }}</dd>
         <dt class="col-sm-3">Última IP</dt><dd class="col-sm-9">{{ $device->last_ip ?? '—' }}</dd>
+        <dt class="col-sm-3">Checadas registradas</dt><dd class="col-sm-9">{{ $punchCount }}</dd>
+        @if ($device->ip_anomaly_at)
+            <dt class="col-sm-3">Advertencia</dt><dd class="col-sm-9"><span class="badge text-bg-warning">Cambio de IP</span> El {{ \App\Support\CompanyTime::format($device->ip_anomaly_at) }} se usó desde otra red ({{ $device->ip_anomaly_ip }}); la habitual es {{ $device->usual_network }}.
+                <form method="POST" action="{{ route('admin.devices.network', $device) }}" class="d-inline">@csrf<button class="btn btn-sm btn-outline-secondary ms-2">Es normal, confirmar red nueva</button></form></dd>
+        @endif
         <dt class="col-sm-3">Navegador y sistema</dt><dd class="col-sm-9">{{ $device->user_agent_summary ?? '—' }}</dd>
         <dt class="col-sm-3">Creado por</dt><dd class="col-sm-9">{{ $device->createdBy?->name ?? '—' }}</dd>
         @if ($device->revoked_at)
