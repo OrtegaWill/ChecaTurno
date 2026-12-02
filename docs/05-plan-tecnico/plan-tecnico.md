@@ -32,6 +32,8 @@ Cada fase termina con un pull request revisable, pruebas Pest verdes (solo las a
 
 **Aceptación:** cada usuario accede solo a lo permitido por su rol (CA-ROL-01…06, CA-AUT-01…06).
 
+**Estado de implementación (PR de Fase 2):** hechos los puntos 1 a 9 salvo Larastan (no se pudo instalar en el entorno de desarrollo por restricción de red; `phpstan.neon` queda listo y falta `composer require --dev larastan/larastan` y el paso en CI). Pendiente además: CA-ROL-02/03 y el filtro por equipo, que dependen de `employees.supervisor_id` (Fase 3); el permiso ya devuelve alcance `team` en `User::permissionScope()`. Bloqueo por 5 intentos con espera creciente (RNF-AUT-03) se implementó con ventana fija de 1 minuto.
+
 ## Fase 3 · Empleados y configuración
 
 **Specs:** SPEC-03. Migraciones: `departments`, `positions`, `employees`, `work_schedules`, `work_schedule_days`, `employee_schedule_assignments`, `holidays`.
